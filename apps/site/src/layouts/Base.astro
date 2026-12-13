@@ -22,7 +22,7 @@ const isOn = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
 </head><body>
 <a class="skip" href="#main">Aller au contenu</a>
 <header class="hd"><div class="w">
-<a class="logo" href="/" aria-label={`${client.businessName}, accueil`}>{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk"><Icon name="pin" size={20} /></span>{client.businessName}</>}</a>
+<a class="logo" href="/" aria-label={`${client.businessName}, accueil`}>{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk">{Mark}</span>{client.businessName}</>}</a>
 <nav class="dn" aria-label="Navigation">{nav.map(([h, l]) => <a href={h} aria-current={isOn(h) ? 'page' : undefined}>{l}</a>)}</nav>
 <div class="ia">
 <button class="ib mn" id="mnBtn" type="button" aria-label="Menu"><Icon name="menu" size={24} /></button></div>
@@ -30,7 +30,7 @@ const isOn = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
 <div class="mnav" id="mnav" hidden><div class="x"><button class="ib" id="mnX" type="button" aria-label="Fermer le menu"><Icon name="close" size={24} /></button></div>{nav.map(([h, l]) => <a href={h}>{l}</a>)}</div>
 <main id="main"><slot /></main>
 <footer class="ft"><div class="w cols">
-<div><a class="logo" href="/">{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk"><Icon name="pin" size={20} /></span>{client.businessName}</>}</a><p class="d">{client.description}</p></div>
+<div><a class="logo" href="/">{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk">{Mark}</span>{client.businessName}</>}</a><p class="d">{client.description}</p></div>
 <div><h4>Liens rapides</h4>{nav.map(([h, l]) => <a href={h}>{l}</a>)}</div>
 <div><h4>Assistance</h4><a href="/confidentialite">Confidentialité</a><div class="ct"><div><Icon name="phone" />{client.phoneDisplay}</div><div><Icon name="pin" />{client.address}</div></div></div>
 </div>

@@ -12,7 +12,7 @@ const defaultClient: ClientSiteConfig = {
   businessName: 'Immoservice', slug: 'immoservice',
   tagline: 'Logement et services techniques à Douala',
   description: 'Location de studios et appartements à Logpom et Logbessou. Électricité bâtiment, photovoltaïque et maintenance à Douala.',
-  primaryColor: '#0F5C4A', secondaryColor: '#0B4437', onPrimary: '#FFFFFF', fontFamily: 'Plus Jakarta Sans Variable',
+  primaryColor: '#1F5BFF', secondaryColor: '#1648D6', onPrimary: '#FFFFFF', fontFamily: 'Plus Jakarta Sans Variable',
   websiteUrl: process.env.SITE_URL || 'http://localhost:4321',
   whatsappNumber: '237600000000', phoneDisplay: '+237 6 00 00 00 00',
   email: '', city: 'Douala', address: 'Douala, Cameroun', hours: 'Horaires à confirmer', logo: '', demoNotice: true,

@@ -259,3 +259,26 @@ header.hd{transition:box-shadow .25s,background .25s}header.hd.sc{box-shadow:0 8
 .form label{display:grid;gap:4px;font-weight:600}.form .hp{position:absolute;left:-9999px}
 .gallery{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}.gallery img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
 .pager{display:flex;gap:12px;justify-content:center;align-items:center;margin:16px 0}
+
+/* ===== Même identité que le tableau de bord /admin ===== */
+.logo .mk{font-weight:800;font-size:18px}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.2}
+.sec{max-width:1100px;padding:32px 16px 56px}
+.sec h1{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:12px}
+.sec h2{font-size:22px;font-weight:800;margin:36px 0 10px}
+.sec p{margin:8px 0}.sec>p>a:not(.btn),.sec>.hero~p>a{color:var(--p);font-weight:700}
+.hero{background:linear-gradient(110deg,#0F3FCC,var(--p));color:#fff;border-radius:var(--r);padding:clamp(24px,5vw,48px);box-shadow:var(--sh)}
+.hero p{max-width:60ch}.hero h1{max-width:18ch}
+.pc,article.box,.sec .form,.sec .contact{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:0 4px 16px rgba(31,91,255,.05)}
+.pc{transition:box-shadow .15s,border-color .15s}.pc:hover{box-shadow:var(--sh);border-color:#CBD6EE}
+.pc b{font-weight:800}.pc strong{font-size:18px}.pc span{color:var(--mute);font-size:14px}
+.pc em{justify-self:start;font-style:normal;font-size:12px;font-weight:700;background:var(--soft);color:var(--s);border-radius:99px;padding:2px 10px}
+article.box{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px}
+article.box h2{margin:0}article.box .btn{margin-top:auto}
+.sec .form{max-width:560px;gap:14px;padding:20px;margin:16px 0}
+.sec .form label{font-size:14px;font-weight:700}
+.sec .form input,.sec .form select,.sec .form textarea{font:inherit;width:100%;min-height:48px;padding:10px 14px;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:10px}
+.sec .form input:focus,.sec .form select:focus,.sec .form textarea:focus{outline:2px solid #CFDCFF;border-color:var(--p)}
+.sec .contact{padding:4px 20px}.sec .contact div:first-child{border-top:0}.sec .contact div:last-child{border-bottom:0}
+.pager a{background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:700}
+@media(max-width:560px){.sec .contact div{grid-template-columns:1fr;gap:2px}}
