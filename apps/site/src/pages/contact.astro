@@ -1,0 +1,30 @@
+---
+import Base from '../layouts/Base.astro';
+import { client } from '../config/client';
+import { waLink } from '../lib/utils';
+---
+<Base title="Contact"><div class="sec"><h1>Contact</h1>
+<p><a class="btn wa" href={waLink(`Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
+<dl class="contact"><div><dt>Adresse</dt><dd>{client.address}</dd></div><div><dt>Horaires</dt><dd>{client.hours}</dd></div></dl>
+<h2>Être rappelé</h2>
+<form class="form" id="lead">
+  <label>Nom<input name="name" required maxlength="80" autocomplete="name" /></label>
+  <label>Numéro WhatsApp<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" /></label>
+  <label>Votre besoin<textarea name="need" required maxlength="500" rows="4"></textarea></label>
+  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <button class="btn" type="submit">Envoyer</button>
+  <p id="leadMsg" role="status"></p>
+</form>
+</div>
+<script is:inline>
+document.getElementById('lead').addEventListener('submit', function (e) {
+  e.preventDefault();
+  var f = e.target, m = document.getElementById('leadMsg'), b = f.querySelector('button');
+  b.disabled = true; m.textContent = 'Envoi…';
+  fetch('/public/leads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.fromEntries(new FormData(f))) })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error && j.error.message); f.reset(); m.textContent = 'Merci, un agent vous recontacte.'; }); })
+    .catch(function (err) { m.textContent = err.message || 'Envoi impossible. Écrivez-nous sur WhatsApp.'; })
+    .finally(function () { b.disabled = false; });
+});
+</script>
+</Base>

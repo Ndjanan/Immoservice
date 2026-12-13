@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { client } from '../config/client';
+import { listItems } from '../lib/api';
+import { waLink, serviceMessage } from '../lib/utils';
+import { imgAttrs } from '../lib/format';
+const res = await listItems(Astro.locals, { listing_type: 'service', limit: '50' });
+if (!res.data) Astro.response.status = 503;
+const jsonLd = (res.data ?? []).map((s) => ({ '@context': 'https://schema.org', '@type': 'Service', name: s.name, description: s.description ?? undefined, areaServed: s.attributes.zone || client.city, provider: { '@type': 'LocalBusiness', name: client.businessName } }));
+---
+<Base title="Services techniques" description="Électricité bâtiment, photovoltaïque et maintenance à Douala." jsonLd={jsonLd}>
+<div class="sec"><h1>Services techniques</h1>
+{!res.data && <p>La liste est momentanément indisponible. Réessayez dans un instant.</p>}
+<div class="cards">{(res.data ?? []).map((s) => <article class="box" id={s.slug}>
+  {s.images[0] && <img {...imgAttrs(s.images[0])} alt={s.name} loading="lazy" width="640" height="480" style="width:100%;height:auto" />}
+  <h2>{s.name}</h2><p>{s.description}</p>
+  <p>{[s.attributes.zone && `Zone : ${s.attributes.zone}`, s.attributes.delai && `Délai : ${s.attributes.delai}`, s.attributes.sur_devis && 'Sur devis'].filter(Boolean).join(' · ')}</p>
+  {s.reference && <a class="btn wa" href={waLink(serviceMessage(s.reference))} target="_blank" rel="noopener">Demander une intervention</a>}
+</article>)}</div>
+</div></Base>

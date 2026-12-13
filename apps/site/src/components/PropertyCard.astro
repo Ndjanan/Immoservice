@@ -1,0 +1,12 @@
+---
+import type { Item } from '../lib/api';
+import { price, availability, TYPE_LABEL, imgAttrs } from '../lib/format';
+const { item } = Astro.props as { item: Item };
+const a = item.attributes;
+---
+<a class="pc" href={`/biens/${item.slug}`}>
+  {item.images[0] ? <img {...imgAttrs(item.images[0])} alt={item.name} loading="lazy" decoding="async" width="640" height="480" /> : <div class="ph">Photo à venir</div>}
+  <div class="pb"><b>{item.name}</b><strong>{price(item)}</strong>
+    <span>{[TYPE_LABEL[a.type ?? ''], a.quartier, a.surface_m2 && `${a.surface_m2} m²`, a.pieces && `${a.pieces} pièce${a.pieces > 1 ? 's' : ''}`].filter(Boolean).join(' · ')}</span>
+    <em>{availability(item)}</em></div>
+</a>

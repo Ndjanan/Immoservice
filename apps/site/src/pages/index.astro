@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PropertyCard from '../components/PropertyCard.astro';
+import { client } from '../config/client';
+import { listItems } from '../lib/api';
+import { waLink } from '../lib/utils';
+const biens = await listItems(Astro.locals, { listing_type: 'bien', limit: '3' });
+if (!biens.data) Astro.response.status = 503;
+---
+<Base jsonLd={{ '@context': 'https://schema.org', '@type': 'LocalBusiness', name: client.businessName, description: client.description, url: client.websiteUrl, address: { '@type': 'PostalAddress', addressLocality: client.city, addressCountry: 'CM' } }}>
+<div class="sec"><h1>{client.tagline}</h1><p>{client.description}</p>
+<p><a class="btn wa" href={waLink(`Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
+<h2>Biens récents</h2>
+<div class="cards">{(biens.data ?? []).map((i) => <PropertyCard item={i} />)}</div>
+<p><a href="/biens">Voir tous les biens →</a></p>
+<h2>Services techniques</h2><p>Électricité bâtiment, installation photovoltaïque et maintenance.</p><p><a href="/services-techniques">Voir les services →</a></p></div>
+</Base>

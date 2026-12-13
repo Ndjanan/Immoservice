@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import { client } from '../../config/client';
+import { itemBySlug } from '../../lib/api';
+import { price, availability, OPTION_LABEL, TYPE_LABEL, imgAttrs } from '../../lib/format';
+import { waLink, visitMessage, abs } from '../../lib/utils';
+
+const res = await itemBySlug(Astro.locals, Astro.params.slug!);
+const item = res.data && res.data.listing_type !== 'service' ? res.data : null;
+if (!item) Astro.response.status = res.status >= 500 ? 503 : 404;
+const a = item?.attributes ?? {};
+const msg = item?.reference ? visitMessage(item.reference) : undefined;
+const jsonLd = item && {
+  '@context': 'https://schema.org', '@type': 'RealEstateListing', name: item.name, description: item.description ?? undefined,
+  url: abs(`/biens/${item.slug}`), image: item.images.map((i) => abs(i)),
+  offers: { '@type': 'Offer', price: item.price_xaf, priceCurrency: 'XAF' }
+};
+---
+<Base title={item?.name ?? 'Bien introuvable'} description={item?.description ?? undefined} image={item?.images[0]} jsonLd={jsonLd} fabMessage={msg}>
+<div class="sec">
+{!item ? <><h1>{res.status >= 500 ? 'Momentanément indisponible' : 'Ce bien n’est plus en ligne'}</h1><p><a href="/biens">Voir les biens disponibles</a></p></> : <>
+  <p><a href="/biens">← Tous les biens</a></p>
+  <h1>{item.name}</h1><p><strong>{price(item)}</strong> · {availability(item)}</p>
+  {item.images.length > 0 && <div class="gallery">{item.images.map((src, n) => <img {...imgAttrs(src)} alt={`${item.name}, photo ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" width="640" height="480" />)}</div>}
+  <dl class="contact">
+    {a.type && <div><dt>Type</dt><dd>{TYPE_LABEL[a.type]}</dd></div>}
+    {a.quartier && <div><dt>Quartier</dt><dd>{a.quartier}, {client.city}</dd></div>}
+    {a.surface_m2 && <div><dt>Surface</dt><dd>{a.surface_m2} m²</dd></div>}
+    {a.pieces && <div><dt>Pièces</dt><dd>{a.pieces}</dd></div>}
+    {a.options?.length ? <div><dt>Options</dt><dd>{a.options.map((o) => OPTION_LABEL[o]).join(', ')}</dd></div> : null}
+    <div><dt>Référence</dt><dd>{item.reference}</dd></div>
+  </dl>
+  {item.description && <p>{item.description}</p>}
+  {msg && <p><a class="btn wa" href={waLink(msg)} target="_blank" rel="noopener">Demander une visite</a></p>}
+</>}
+</div></Base>

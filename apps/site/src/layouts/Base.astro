@@ -1,0 +1,43 @@
+---
+import { client, clientThemeCss, onColor } from '../config/client';
+import { waLink, abs } from '../lib/utils';
+import Icon from '../components/Icon.astro';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+const { title, description = client.description, jsonLd, image, noFab = false, fabMessage } = Astro.props;
+const full = title ? `${title} | ${client.businessName}` : `${client.businessName} — ${client.tagline}`;
+const url = abs(Astro.url.pathname);
+const path = Astro.url.pathname;
+const onP = client.onPrimary || onColor(client.primaryColor);
+const nav = [['/', 'Accueil'], ['/biens', 'Biens'], ['/services-techniques', 'Services techniques'], ['/contact', 'Contact']];
+const Mark = client.businessName[0];
+const isOn = (h: string) => (h === '/' ? path === '/' : path.startsWith(h));
+---
+<!doctype html><html lang="fr" style={`--p:${client.primaryColor};--s:${client.secondaryColor};--on-p:${onP};--f:'${client.fontFamily}'`}><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title><meta name="description" content={description}><link rel="canonical" href={url}><link rel="icon" href="/favicon.svg">
+<meta property="og:title" content={full}><meta property="og:description" content={description}><meta property="og:url" content={url}><meta property="og:type" content="website"><meta property="og:locale" content="fr_FR"><meta name="theme-color" content={client.primaryColor}><meta name="twitter:card" content="summary_large_image">{image && <meta property="og:image" content={abs(image)} />}
+{clientThemeCss && <style set:html={clientThemeCss} />}
+{jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />}
+</head><body>
+<a class="skip" href="#main">Aller au contenu</a>
+<header class="hd"><div class="w">
+<a class="logo" href="/" aria-label={`${client.businessName}, accueil`}>{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk"><Icon name="pin" size={20} /></span>{client.businessName}</>}</a>
+<nav class="dn" aria-label="Navigation">{nav.map(([h, l]) => <a href={h} aria-current={isOn(h) ? 'page' : undefined}>{l}</a>)}</nav>
+<div class="ia">
+<button class="ib mn" id="mnBtn" type="button" aria-label="Menu"><Icon name="menu" size={24} /></button></div>
+</div></header>
+<div class="mnav" id="mnav" hidden><div class="x"><button class="ib" id="mnX" type="button" aria-label="Fermer le menu"><Icon name="close" size={24} /></button></div>{nav.map(([h, l]) => <a href={h}>{l}</a>)}</div>
+<main id="main"><slot /></main>
+<footer class="ft"><div class="w cols">
+<div><a class="logo" href="/">{client.logo ? <img src={client.logo} alt={client.businessName} width="160" height="38" /> : <><span class="mk"><Icon name="pin" size={20} /></span>{client.businessName}</>}</a><p class="d">{client.description}</p></div>
+<div><h4>Liens rapides</h4>{nav.map(([h, l]) => <a href={h}>{l}</a>)}</div>
+<div><h4>Assistance</h4><a href="/confidentialite">Confidentialité</a><div class="ct"><div><Icon name="phone" />{client.phoneDisplay}</div><div><Icon name="pin" />{client.address}</div></div></div>
+</div>
+<div class="w cp"><span>© {new Date().getFullYear()} {client.businessName}. Tous droits réservés.{client.demoNotice ? ' Site de démonstration.' : ''}</span><span>{client.tagline}</span></div></footer>
+{!noFab && <a class="fab" href={waLink(fabMessage ?? `Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener" aria-label="Discuter sur WhatsApp"><Icon name="whatsapp" size={28} /></a>}
+<script is:inline>
+(function(){var $=function(i){return document.getElementById(i)},mn=$('mnav');
+$('mnBtn').addEventListener('click',function(){mn.hidden=false});$('mnX').addEventListener('click',function(){mn.hidden=true});})();
+</script>
+</body></html>
