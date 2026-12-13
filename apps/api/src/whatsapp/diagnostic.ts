@@ -111,7 +111,7 @@ export async function whatsappDiagnostic(businessId: string, d: DiagDeps): Promi
     } else if (ev.kind === "incoming") {
       const same = (a?: string | null, b?: string | null) => !!a && !!b && norm(a) === norm(b);
       if (wa?.zernio_account_id && ev.accountId !== String(wa.zernio_account_id)) {
-        steps.push({ id: "read", label: L, ok: false, detail: `Le message vient du compte Zernio ${ev.accountId}, mais votre commerce est relié au compte ${wa.zernio_account_id} : l'assistant ne le reconnaît pas.`, fix: "Paramètres → « Reconnecter mon numéro », ou reliez le bon compte." });
+        steps.push({ id: "read", label: L, ok: false, detail: `Le message vient du compte Zernio ${ev.accountId}, mais votre commerce est relié au compte ${wa.zernio_account_id} : l'assistant ne le reconnaît pas.`, fix: "Paramètres → « Reconnecter mon numéro » : si le nouveau numéro est déjà connecté chez Zernio, l'assistant bascule dessus tout seul." });
       } else if (same(ev.job.from, wa?.phone_number)) {
         steps.push({ id: "read", label: L, ok: false, detail: "Le message vient du numéro de l'assistant lui-même : il ne se répond pas à lui-même.", fix: "Écrivez depuis un AUTRE téléphone." });
       } else {
