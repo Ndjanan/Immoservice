@@ -23,11 +23,11 @@ PUBLIC_SITE_URL = "https://immoservice.viro9543.workers.dev/"
 PUBLIC_API_URL = "https://immoservice.viro9543.workers.dev/"
 CACHE_VERSION = "1"
 VAPID_PUBLIC_KEY = "REPLACE_VAPID_PUBLIC_KEY"   # npm run vapid
-VAPID_SUBJECT = "mailto:REPLACE_EMAIL"
+VAPID_SUBJECT = "mailto:viro9543@gmail.com"
 # Nom affiché dans le tableau de bord /admin (même nom que le site).
 BRAND_NAME = "Immoservice"
 # Entreprise servie par CE déploiement. Toute requête est confinée à cet identifiant.
-BUSINESS_ID = "REPLACE_BUSINESS_ID"
+BUSINESS_ID = "8fc5a857-1703-4a5e-82ae-a1d10d530a61"
 SUPABASE_URL = "https://etzipgnjxvmagccyqdlq.supabase.co"
 # Clé « anon / publishable » de Supabase : PUBLIQUE par conception (jamais la clé service_role).
 SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0emlwZ25qeHZtYWdjY3lxZGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTk1OTEsImV4cCI6MjExMTczNTU5MX0.ef1R8hKktxZrCDTekJfER2FwiATEfJ_SMSeyADlVba4"
@@ -43,7 +43,7 @@ binding = "IMAGE_TOOLS"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_KV_ID"
+id = "9f65094f2cdc441eacfc92db7b1aa37f"
 
 [[queues.producers]]
 binding = "INCOMING_MESSAGES"
