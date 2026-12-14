@@ -11,6 +11,7 @@
     "dev:dashboard": "npm --workspace apps/dashboard run dev",
     "dev:site": "npm --workspace apps/site run dev",
     "build": "node scripts/build.mjs",
+    "build:all": "node scripts/build.mjs",
     "deploy:immoservice": "node scripts/deploy-immoservice.mjs",
     "vapid": "node scripts/vapid.mjs",
     "typecheck": "npm --workspace apps/api run typecheck && npm --workspace apps/dashboard run typecheck",

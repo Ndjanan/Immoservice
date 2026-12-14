@@ -73,6 +73,34 @@ describe("connexion WhatsApp (coexistence)", () => {
       expect((await startConnection({} as any, "b1", {}, deps())).alreadyConnected).toBeUndefined();
       expect(upserts.every((u) => u.zernioAccountId !== "acc1")).toBe(true);
     });
+    describe("changement de numéro (« Reconnecter » alors que l'ancien numéro est encore relié)", () => {
+      const old = () => { row = { botId: "b1", businessId: "m1", zernioAccountId: "accOld", zernioProfileId: "profOld", phoneNumber: "+237656106225", connectionStatus: "connected", coexistence: true }; owners = { accOld: row! }; };
+      it("bascule sur l'unique nouveau compte libre, même si l'ancien est toujours actif", async () => {
+        old();
+        accountsResponse = { accounts: [wa("accOld"), wa("accNew", { username: "+237672682294" })] };
+        const r = await startConnection({} as any, "b1", {}, deps());
+        expect(r).toMatchObject({ alreadyConnected: true, authUrl: "", phoneNumber: "+237672682294" });
+        expect(upserts[0]).toMatchObject({ botId: "b1", zernioAccountId: "accNew", phoneNumber: "+237672682294", connectionStatus: "connected" });
+        expect(reqs.some((x) => x.path === "/v1/connect/whatsapp")).toBe(false);
+      });
+      it("plusieurs comptes libres : le numéro demandé départage, sinon on ne devine pas", async () => {
+        old();
+        accountsResponse = { accounts: [wa("accOld"), wa("accA", { username: "+237611111111" }), wa("accB", { username: "+237 6 72 68 22 94" })] };
+        const r = await startConnection({} as any, "b1", { phone: "+237672682294" }, deps());
+        expect(upserts[0]).toMatchObject({ zernioAccountId: "accB" });
+        expect(r.alreadyConnected).toBe(true);
+        upserts = []; reqs = []; old();
+        expect((await startConnection({} as any, "b1", {}, deps())).alreadyConnected).toBeUndefined();
+        expect(upserts.every((u) => u.zernioAccountId === undefined)).toBe(true);
+      });
+      it("aucun autre compte libre : parcours de connexion normal, l'ancien compte n'est pas touché", async () => {
+        old();
+        accountsResponse = { accounts: [wa("accOld")] };
+        const r = await startConnection({} as any, "b1", {}, deps());
+        expect(r.authUrl).toBe("https://zernio.com/connect/x");
+        expect(r.alreadyConnected).toBeUndefined();
+      });
+    });
     it("un compte déjà relié à ce bot est repris tel quel", async () => {
       accountsResponse = { accounts: [wa("acc1"), wa("acc2")] };
       owners = { acc2: { botId: "b1", businessId: "m1", zernioAccountId: "acc2", zernioProfileId: "pp", phoneNumber: "+237611111111", connectionStatus: "disconnected", coexistence: true } };
