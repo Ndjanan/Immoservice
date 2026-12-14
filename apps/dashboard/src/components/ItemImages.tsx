@@ -41,13 +41,13 @@ export default function ItemImages({ itemId, images, onChange }: { itemId: strin
           <div key={img.id} className="overflow-hidden rounded-xl border border-slate-200">
             {img.url ? <img src={img.url} alt="Photo de l'article" className="aspect-square w-full object-cover" /> : <div className="grid aspect-square place-items-center bg-slate-100 text-slate-500">Photo indisponible</div>}
             <div className="grid gap-1 p-2">
-              <button className="btn-danger btn-sm" onClick={() => setToDelete(img)} aria-label="Supprimer cette photo"><Trash2 size={16} /> Supprimer</button>
+              <button type="button" className="btn-danger btn-sm" onClick={() => setToDelete(img)} aria-label="Supprimer cette photo"><Trash2 size={16} /> Supprimer</button>
             </div>
           </div>
         ))}
       </div>
       <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => void addFiles(e.target.files)} data-testid="photo-input" />
-      <Button className="btn-secondary mt-3 w-full" loading={!!uploading} onClick={() => fileRef.current?.click()}><ImagePlus size={20} />{uploading ?? "Ajouter des photos"}</Button>
+      <Button type="button" className="btn-secondary mt-3 w-full" loading={!!uploading} onClick={() => fileRef.current?.click()}><ImagePlus size={20} />{uploading ?? "Ajouter des photos"}</Button>
       <p className="hint">Photos de bonne lumière, le bien ou l’installation bien visible. Jusqu'à 8 photos.</p>
       <ConfirmDialog open={!!toDelete} title="Supprimer cette photo ?" confirmLabel="Oui, supprimer" danger loading={deleting} onConfirm={remove} onCancel={() => setToDelete(null)} />
     </div>

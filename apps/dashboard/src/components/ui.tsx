@@ -81,8 +81,8 @@ export function ConfirmDialog({ open, title, children, confirmLabel, cancelLabel
         <h2 className="text-lg font-bold">{title}</h2>
         {children && <div className="mt-2 text-slate-700">{children}</div>}
         <div className="mt-5 grid gap-2">
-          <Button className={danger ? "btn-danger" : "btn-success"} loading={loading} onClick={onConfirm}>{confirmLabel}</Button>
-          <button className="btn-secondary" onClick={onCancel} disabled={loading}>{cancelLabel}</button>
+          <Button type="button" className={danger ? "btn-danger" : "btn-success"} loading={loading} onClick={onConfirm}>{confirmLabel}</Button>
+          <button type="button" className="btn-secondary" onClick={onCancel} disabled={loading}>{cancelLabel}</button>
         </div>
       </div>
     </div>
