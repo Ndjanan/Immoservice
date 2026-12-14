@@ -1,5 +1,5 @@
 /**
- * Authentification et autorisation (IA-1).
+ * Authentification et autorisation.
  *
  *   requireAuth      : JWT Supabase valide (signature, expiration, émetteur, audience).
  *                      Pose c.var.userId, c.var.accessToken, c.var.jwtClaims.
@@ -13,7 +13,7 @@
  *   api.use('*', requireBusiness);
  *   api.get('/me', (c) => ok(c, { businessId: c.var.businessId }));
  *
- * Connexion (téléphone + OTP ou e-mail) : gérée par Supabase Auth côté front (IA-4).
+ * Connexion (téléphone + OTP ou e-mail) : gérée par Supabase Auth côté front.
  * Configuration requise : docs/AUTH_SETUP.md.
  */
 import type { Context, MiddlewareHandler } from 'hono';
@@ -34,7 +34,7 @@ const MESSAGES = {
   invalid_token: 'Session invalide. Veuillez vous reconnecter.',
   token_expired: 'Votre session a expiré. Veuillez vous reconnecter.',
   auth_unavailable: 'Service d\'authentification momentanément indisponible. Réessayez dans un instant.',
-  business_not_found: 'Aucun commerce n\'est associé à ce compte.',
+  business_not_found: 'Ce compte ne fait pas partie de l\'équipe.',
   business_ambiguous: 'Ce compte appartient à plusieurs entreprises : utilisez le site de l\'entreprise concernée.',
   forbidden_role: 'Votre rôle ne permet pas cette action.',
   admin_required: 'Accès réservé à l\'administration.',

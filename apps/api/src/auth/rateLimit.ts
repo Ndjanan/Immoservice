@@ -1,5 +1,5 @@
 /**
- * Limitation de débit (IA-1) — fenêtre fixe, stockée dans le KV `CACHE`.
+ * Limitation de débit — fenêtre fixe, stockée dans le KV `CACHE`.
  *
  * Choix KV plutôt que Durable Object (justification) :
  *  - Un Durable Object exige d'exporter sa classe depuis `src/index.ts`, fichier qui
@@ -11,7 +11,7 @@
  *
  * Contraintes Cloudflare KV (doc officielle) : TTL minimum 60 s ; 1 écriture/s par clé ;
  * plan GRATUIT = 1 000 écritures/jour seulement => le plan Workers Payant est nécessaire
- * en production dès qu'on limite chaque message entrant (voir HANDOFF_1.md).
+ * en production dès qu'on limite chaque message entrant.
  *
  * Vie privée : la clé fournie (numéro, IP) est HACHÉE (SHA-256) avant d'être écrite dans le KV.
  * Panne du KV : on laisse passer (fail-open) et on journalise, pour ne jamais couper le service.

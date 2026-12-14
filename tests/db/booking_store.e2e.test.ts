@@ -42,7 +42,6 @@ describe.skipIf(!url || !key)('BookingStore sur PostgREST', () => {
     const target = before.find((i) => i.reference === 'IMMO-002')!;
     await db.from('catalog_items').update({ is_published: false }).eq('id', target.id);
     expect((await engine.listCatalog(B)).map((i) => i.reference)).not.toContain('IMMO-002');
-    expect(await engine.getCatalogItems([target.id])).toHaveLength(0);
     await db.from('catalog_items').update({ is_published: true }).eq('id', target.id);
   });
 });

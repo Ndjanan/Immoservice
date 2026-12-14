@@ -2,12 +2,11 @@
  * Envoi de messages avec toutes les règles Meta (section 7) :
  *  - fenêtre de 24 h après le dernier message du client : hors fenêtre → uniquement des modèles approuvés ;
  *  - jamais de message après STOP (opted_out_at), sauf la confirmation du STOP elle-même ;
- *  - message promotionnel uniquement avec marketing_consent_at ;
  *  - clé d'idempotence déterministe (jamais de double envoi lors d'une nouvelle tentative) ;
- *  - comptage d'usage (IA-5) et historique en base.
+ *  - historique en base.
  */
 import type { EngineDeps } from "./deps";
-import type { BotContext, CatalogItem, ContactRow, ConversationRow, ConversationState, BusinessData0 } from "./types";
+import type { BotContext, CatalogItem, ContactRow, ConversationRow, ConversationState, BusinessData } from "./types";
 import type { IncomingJob } from "../../../../packages/shared/src/contracts";
 
 export const WINDOW_MS = 24 * 3600_000;
@@ -21,8 +20,7 @@ export interface Ctx {
   state: ConversationState;
   now: Date;
   seq: number;
-  viaVoice?: boolean;
-  data: BusinessData0;
+  data: BusinessData;
 }
 
 export function inWindow(lastInboundAt: string | null | undefined, now: Date): boolean {
@@ -30,7 +28,7 @@ export function inWindow(lastInboundAt: string | null | undefined, now: Date): b
   return now.getTime() - Date.parse(lastInboundAt) < WINDOW_MS;
 }
 
-export interface SendOpts { allowOptedOut?: boolean; promo?: boolean }
+export interface SendOpts { allowOptedOut?: boolean }
 
 async function persist(ctx: Ctx, providerMessageId: string, contentType: string, body: string | null, templateName?: string) {
   await ctx.deps.store.insertMessage({
@@ -41,7 +39,6 @@ async function persist(ctx: Ctx, providerMessageId: string, contentType: string,
 
 function allowed(ctx: Ctx, o: SendOpts): boolean {
   if (ctx.contact.optedOutAt && !o.allowOptedOut) return false;
-  if (o.promo && !ctx.contact.marketingConsentAt) return false;
   return true;
 }
 
@@ -75,7 +72,7 @@ export async function sendItem(ctx: Ctx, item: CatalogItem, caption: string): Pr
   }
 }
 
-/** Modèle approuvé (hors fenêtre ou notification) : `marketing` exige le consentement. */
+/** Modèle approuvé par Meta (hors fenêtre). */
 export async function sendTemplate(ctx: Ctx, templateName: string, variables: string[], o: SendOpts = {}): Promise<boolean> {
   if (!allowed(ctx, o)) return false;
   const r = await ctx.deps.messenger.sendTemplate({ botId: ctx.bot.bot.id, to: ctx.contact.whatsappId, templateName, variables, idempotencyKey: key(ctx) });
@@ -83,7 +80,3 @@ export async function sendTemplate(ctx: Ctx, templateName: string, variables: st
   return true;
 }
 
-/** Plusieurs messages d'affilée (le premier peut échouer proprement sans bloquer les autres). */
-export async function sendMany(ctx: Ctx, texts: string[]): Promise<void> {
-  for (const t of texts) await sendText(ctx, t);
-}

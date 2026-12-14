@@ -1,6 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "../lib/api";
-import { IMMO } from "../lib/features";
 import { POLL_MS } from "../lib/immo";
 import { useToast } from "./toast";
 
@@ -16,7 +15,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const latest = useRef<string | null>(null);
   const toast = useToast();
   const load = useCallback(async () => {
-    if (!IMMO) return;
     try {
       const res = await api.getPage<Notice[]>("/notifications");
       const first = res.data[0];

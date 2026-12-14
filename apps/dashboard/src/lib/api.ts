@@ -1,7 +1,7 @@
 import type { PageMeta } from "./types";
 import { supabase } from "./supabase";
 
-/** Erreur d'API : `message` est déjà en français et peut être affiché tel quel au commerçant. */
+/** Erreur d'API : `message` est déjà en français et peut être affiché tel quel à l'équipe. */
 export class ApiClientError extends Error {
   constructor(public status: number, public code: string, message: string) {
     super(message);

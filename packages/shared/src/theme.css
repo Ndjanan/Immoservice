@@ -1,0 +1,31 @@
+/* Identité Immoservice : SEULE source des couleurs, pour le site et le tableau de bord. */
+:root {
+  --brand-50: 236 245 242;
+  --brand-100: 220 238 232;
+  --brand-200: 195 226 216;
+  --brand-500: 42 138 114;
+  --brand-600: 23 115 93;
+  --brand-700: 15 92 74;
+  --brand-800: 11 68 55;
+  --brand-900: 8 50 40;
+  --grey-50: 245 248 247;
+  --grey-100: 236 241 239;
+  --grey-200: 225 233 230;
+  --grey-300: 200 213 208;
+  --grey-400: 138 152 147;
+  --grey-500: 95 111 105;
+  --grey-600: 74 90 84;
+  --grey-700: 38 52 47;
+  --grey-800: 23 34 30;
+  --grey-900: 16 26 23;
+  --navy-rgb: 8 34 28;
+  --sun-rgb: 246 185 26;
+  --sun-soft-rgb: 254 244 214;
+  --sun: rgb(var(--sun-rgb)); --sun-soft: rgb(var(--sun-soft-rgb));
+  --p: rgb(var(--brand-700)); --s: rgb(var(--brand-800)); --on-p: #fff;
+  --ink: rgb(var(--grey-900)); --mute: rgb(var(--grey-500)); --line: rgb(var(--grey-200)); --bg: rgb(var(--grey-50));
+  --soft: rgb(var(--brand-50)); --navy: rgb(var(--navy-rgb)); --card: #fff;
+  --r: 18px; --r-btn: 12px;
+  --sh: 0 8px 28px rgb(var(--brand-700) / .10);
+  --f: "Plus Jakarta Sans Variable", system-ui, sans-serif;
+}

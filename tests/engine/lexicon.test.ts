@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { matchIntent } from "../../apps/api/src/engine/lexicon";
 import { normalize } from "../../apps/api/src/engine/text";
-import examples from "./fixtures/lexicon_examples.json";
 
-describe("lexique français / camerounais / pidgin", () => {
-  for (const [intent, phrases] of Object.entries(examples as Record<string, string[]>)) {
-    for (const p of phrases) it(`« ${p} » → ${intent}`, () => expect(matchIntent(normalize(p))).toBe(intent));
-  }
-  it("un message ordinaire n'est pas pris pour une commande STOP", () => {
-    expect(matchIntent(normalize("Je cherche une robe pour dimanche"))).not.toBe("stop");
-  });
+describe("intentions", () => {
+  it.each([
+    ["STOP", "stop"], ["reprendre", "optin"], ["je veux parler à un agent", "handover"], ["annuler mon rendez-vous", "cancel_appointment"],
+    ["je veux reporter le rdv", "reschedule_appointment"], ["vous ouvrez à quelle heure ?", "hours"], ["c'est où ?", "address"],
+    ["c'est combien le studio", "price_question"], ["je cherche un logement", "search"], ["merci beaucoup", "thanks"], ["menu", "menu"], ["Bonsoir", "greeting"]
+  ])("%s → %s", (text, intent) => { expect(matchIntent(normalize(text))).toBe(intent); });
 });

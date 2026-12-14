@@ -2,19 +2,27 @@
 import Base from '../layouts/Base.astro';
 import { client } from '../config/client';
 import { waLink } from '../lib/utils';
+import Icon from '../components/Icon.astro';
 ---
-<Base title="Contact"><div class="sec"><h1>Contact</h1>
-<p><a class="btn wa" href={waLink(`Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener">Écrire sur WhatsApp</a></p>
-<dl class="contact"><div><dt>Adresse</dt><dd>{client.address}</dd></div><div><dt>Horaires</dt><dd>{client.hours}</dd></div></dl>
-<h2>Être rappelé</h2>
-<form class="form" id="lead">
-  <label>Nom<input name="name" required maxlength="80" autocomplete="name" /></label>
-  <label>Numéro WhatsApp<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" /></label>
-  <label>Votre besoin<textarea name="need" required maxlength="500" rows="4"></textarea></label>
-  <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
-  <button class="btn" type="submit">Envoyer</button>
-  <p id="leadMsg" role="status"></p>
-</form>
+<Base title="Contact"><div class="w">
+<div class="ph1"><h1>Contact</h1><p>Le plus rapide : WhatsApp. Sinon, laissez votre numéro et un agent vous rappelle.</p></div>
+<div class="ct2">
+  <div>
+    <a class="btn wa" href={waLink(`Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />Écrire sur WhatsApp</a>
+    <dl class="contact"><div><dt>Adresse</dt><dd>{client.address}</dd></div><div><dt>Horaires</dt><dd>{client.hours}</dd></div></dl>
+  </div>
+  <div class="box">
+    <h2>Être rappelé</h2>
+    <form class="form" id="lead">
+      <label>Nom<input name="name" required maxlength="80" autocomplete="name" /></label>
+      <label>Numéro WhatsApp<input name="phone" required inputmode="tel" autocomplete="tel" maxlength="20" /></label>
+      <label>Votre besoin<textarea name="need" required maxlength="500" rows="4"></textarea></label>
+      <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <button class="btn" type="submit">Envoyer</button>
+      <p id="leadMsg" role="status"></p>
+    </form>
+  </div>
+</div>
 </div>
 <script is:inline>
 document.getElementById('lead').addEventListener('submit', function (e) {

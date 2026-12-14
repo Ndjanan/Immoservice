@@ -6,7 +6,7 @@ interface Value { summary: Summary | null; error: string | null; loading: boolea
 const Ctx = createContext<Value>({ summary: null, error: null, loading: true, reload: () => {} });
 export const useSummary = () => useContext(Ctx);
 
-/** Chiffres de l'accueil + pastilles de la navigation. Rafraîchi chaque minute tant que l'écran est visible. */
+/** Pastilles de la navigation. Rafraîchi chaque minute tant que l'écran est visible. */
 export function SummaryProvider({ children }: { children: ReactNode }) {
   const [summary, setSummary] = useState<Summary | null>(null);
   const [error, setError] = useState<string | null>(null);

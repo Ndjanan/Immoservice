@@ -7,10 +7,8 @@ import { ApiError, type BusinessEnv, type Row } from './types';
 export const conversationRoutes = new Hono<BusinessEnv>();
 
 const DAY_MS = 86_400_000;
-/** WhatsApp n'autorise les messages libres que pendant 24 h après le dernier message du client (ou 72 h après une pub « Click to WhatsApp »). */
-const windowOpen = (conv: Row, now = Date.now()) =>
-  (conv.last_inbound_at && now - new Date(conv.last_inbound_at).getTime() < DAY_MS) ||
-  (conv.entry_point_expires_at && new Date(conv.entry_point_expires_at).getTime() > now) || false;
+/** WhatsApp n'autorise les messages libres que pendant 24 h après le dernier message du client. */
+const windowOpen = (conv: Row, now = Date.now()) => !!conv.last_inbound_at && now - new Date(conv.last_inbound_at).getTime() < DAY_MS;
 
 async function contactsById(c: Ctx, ids: string[]): Promise<Map<string, Row>> {
   if (ids.length === 0) return new Map();
@@ -70,7 +68,7 @@ conversationRoutes.get('/conversations/:id/messages', async (c) => {
   })), meta);
 });
 
-/** Reprendre la main : le message part depuis le numéro du commerçant et le bot se met en retrait (IA-2). */
+/** Reprendre la main : le message part depuis le numéro de l'agence et le bot se met en retrait. */
 conversationRoutes.post('/conversations/:id/reply', async (c) => {
   const id = idParam(c, 'id', 'Conversation');
   const { text } = await parseBody(c, z.object({ text: z.string().trim().min(1).max(1000) }).strict());
@@ -98,8 +96,8 @@ conversationRoutes.post('/conversations/:id/resume-bot', async (c) => {
 
 // ---------- Suppression des données d'un contact (à la demande du client : protection des données personnelles) ----------
 /**
- * Anonymisation : on efface ce qui identifie la personne (numéro, nom, contenu des messages, adresse/téléphone des commandes)
- * mais on garde les lignes de commande (comptabilité du commerçant). Seuls les contacts du commerçant du JWT sont concernés.
+ * Anonymisation : on efface ce qui identifie la personne (numéro, nom, contenu des messages, adresse, notes, photo et fiche prospect)
+ * les créneaux restent dans l'agenda, sans donnée personnelle.
  */
 conversationRoutes.post('/contacts/:id/erase', async (c) => {
   const id = idParam(c, 'id', 'Client');
@@ -114,9 +112,13 @@ conversationRoutes.post('/contacts/:id/erase', async (c) => {
     unwrap(await db(c).from('messages').update({ body: null, transcription: null, media_path: null }).in('conversation_id', convIds).eq('business_id', mid), 'erase:messages');
     unwrap(await db(c).from('conversations').update({ state: {}, status: 'closed' }).in('id', convIds).eq('business_id', mid), 'erase:conversation-state');
   }
-  unwrap(await db(c).from('orders').update({ customer_name: 'Client anonymisé', customer_phone: null, delivery_address: null }).eq('contact_id', id).eq('business_id', mid), 'erase:orders');
+  const appts = unwrap(await db(c).from('appointments').select('details').eq('contact_id', id).eq('business_id', mid), 'erase:appointments-read') as Row[];
+  const photos = appts.map((a) => (a.details as { photo?: string } | null)?.photo).filter((p): p is string => !!p && p.startsWith(`${mid}/`));
+  if (photos.length) await db(c).storage.from('catalog-images').remove(photos);
+  unwrap(await db(c).from('appointments').update({ address: null, notes: null, details: {} }).eq('contact_id', id).eq('business_id', mid), 'erase:appointments');
+  unwrap(await db(c).from('leads').delete().eq('contact_id', id).eq('business_id', mid), 'erase:leads');
   unwrap(
-    await db(c).from('contacts').update({ whatsapp_id: `anonymise:${id}`, display_name: null, marketing_consent_at: null, anonymized_at: now }).eq('id', id).eq('business_id', mid),
+    await db(c).from('contacts').update({ whatsapp_id: `anonymise:${id}`, display_name: null, anonymized_at: now }).eq('id', id).eq('business_id', mid),
     'erase:contact'
   );
   await audit(c, 'contact.erased', 'contact', id, { conversations: convIds.length, was_anonymized: !!contact.anonymized_at });

@@ -17,7 +17,7 @@ export function ErrorBox({ message, onRetry }: { message: string; onRetry?: () =
 export function EmptyState({ icon, title, children, action }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center">
-      {icon && <div className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">{icon}</div>}
+      {icon && <div className="mb-3 grid h-14 w-14 place-items-center rounded-2xl bg-sun-soft text-amber-800">{icon}</div>}
       <h2 className="text-lg font-bold">{title}</h2>
       {children && <p className="mt-1 max-w-sm text-slate-600">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
@@ -28,7 +28,7 @@ export function EmptyState({ icon, title, children, action }: { icon?: ReactNode
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
   return (
     <div className="mb-4 flex items-start justify-between gap-3">
-      <div className="min-w-0"><h1 className="text-2xl font-extrabold tracking-tight">{title}</h1>{subtitle && <p className="mt-0.5 text-slate-600">{subtitle}</p>}</div>
+      <div className="min-w-0"><h1 className="text-[28px] font-extrabold leading-tight tracking-[-.035em]">{title}</h1>{subtitle && <p className="mt-0.5 text-slate-600">{subtitle}</p>}</div>
       {action}
     </div>
   );
@@ -67,7 +67,7 @@ export function Toggle({ checked, onChange, label, disabled }: { checked: boolea
 }
 
 export function Badge({ tone, children }: { tone: "green" | "orange" | "blue" | "red" | "gray"; children: ReactNode }) {
-  const c = { green: "bg-emerald-100 text-emerald-800", orange: "bg-brand-100 text-brand-800", blue: "bg-sky-100 text-sky-800", red: "bg-red-100 text-red-800", gray: "bg-slate-100 text-slate-700" }[tone];
+  const c = { green: "bg-emerald-100 text-emerald-800", orange: "bg-sun-soft text-amber-900", blue: "bg-sky-100 text-sky-800", red: "bg-red-100 text-red-800", gray: "bg-slate-100 text-slate-700" }[tone];
   return <span className={`badge ${c}`}>{children}</span>;
 }
 

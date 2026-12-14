@@ -142,7 +142,7 @@ export function normalizeZernioEvent(env: ZEnvelope, normalizePhone: (raw: strin
     }
 
     case "message.sent": {
-      // Coexistence : le commerçant répond depuis l'appli WhatsApp Business (source = whatsapp_business_app).
+      // Coexistence : l'agence répond depuis l'appli WhatsApp Business (source = whatsapp_business_app).
       // Le bot doit alors se taire. À VÉRIFIER (doc) : valeur exacte de metadata.source sur un vrai envoi.
       if (m?.metadata?.source === "whatsapp_business_app" && accountId) {
         return { kind: "business_echo", eventId, accountId, providerMessageId: m.platformMessageId ?? m.id ?? "", zernioConversationId: m.conversationId ?? env.conversation?.id };

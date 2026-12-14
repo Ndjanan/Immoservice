@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { waLink, visitMessage, serviceMessage } from '../../apps/site/src/lib/utils';
-import { extractReference } from '../../apps/api/src/engine/flows/immo';
+import { extractReference } from '../../apps/api/src/engine/immo/assistant';
 
 const root = join(import.meta.dirname, '..', '..');
 

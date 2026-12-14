@@ -1,0 +1,5 @@
+# Copier en `.dev.vars` (ignoré par git) pour `npm run dev`. Jamais de vraie clé dans ce fichier.
+SUPABASE_SERVICE_ROLE_KEY=
+ZERNIO_API_KEY=
+ZERNIO_WEBHOOK_SECRET=
+VAPID_PRIVATE_KEY=

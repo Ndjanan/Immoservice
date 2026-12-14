@@ -4,27 +4,18 @@
  */
 import type { Bindings } from '../../env';
 import { getSupabaseAdmin } from '../../auth/index';
-import { createAiService } from '../../ai/index';
-import { indexCatalogItem } from '../../ai/search';
-import { indexMissingItems } from '../../ai/backfill';
 import { getBotAccess } from '../../bot/access';
-import { confirmPaymentReceived, sendBusinessReply, resumeBot } from '../../engine/index';
+import { sendBusinessReply, resumeBot } from '../../engine/index';
 import { startConnection, getConnectionStatus } from '../../whatsapp/index';
 import { ensureWebhook } from '../../whatsapp/connect';
 import { whatsappDiagnostic } from '../../whatsapp/diagnostic';
 import { createZernioClient } from '../../whatsapp/zernio-client';
-import type { AiService, BotAccess } from '@template/shared';
+import type { BotAccess } from '@immoservice/shared';
 
-export const aiService = (env: Bindings): AiService => createAiService(env);
-export const reindexItem = (env: Bindings, itemId: string): Promise<void> => indexCatalogItem(env, itemId).then(() => undefined);
-export const reindexMissing = (env: Bindings, businessId: string) => indexMissingItems(env, { businessId, limit: 2 });
 export const botAccess = (env: Bindings, botId: string): Promise<BotAccess> => getBotAccess(env, botId);
 
 type Who = { businessId: string; userId?: string };
 
-/** Passe la commande en « payée », enregistre paid_at et prévient le client sur WhatsApp (moteur). */
-export const markPaymentReceived = (env: Bindings, a: Who & { orderId: string }) =>
-  confirmPaymentReceived(env, a.orderId, { businessId: a.businessId, userId: a.userId });
 export const businessReply = (env: Bindings, a: Who & { conversationId: string; text: string }) =>
   sendBusinessReply(env, a.conversationId, a.text, { businessId: a.businessId, userId: a.userId });
 export const resumeBotFor = (env: Bindings, a: Who & { conversationId: string }) =>

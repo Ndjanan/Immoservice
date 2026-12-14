@@ -1,17 +1,57 @@
 ---
 import Base from '../layouts/Base.astro';
 import PropertyCard from '../components/PropertyCard.astro';
+import Facade from '../components/Facade.astro';
+import Icon from '../components/Icon.astro';
 import { client } from '../config/client';
 import { listItems } from '../lib/api';
 import { waLink } from '../lib/utils';
 const biens = await listItems(Astro.locals, { listing_type: 'bien', limit: '3' });
 if (!biens.data) Astro.response.status = 503;
+const hello = waLink(`Bonjour ${client.businessName}, je viens du site.`);
 ---
 <Base jsonLd={{ '@context': 'https://schema.org', '@type': 'LocalBusiness', name: client.businessName, description: client.description, url: client.websiteUrl, address: { '@type': 'PostalAddress', addressLocality: client.city, addressCountry: 'CM' } }}>
-<div class="sec"><div class="hero"><h1>{client.tagline}</h1><p>{client.description}</p>
-<p><a class="btn wa" href={waLink(`Bonjour ${client.businessName}, je viens du site.`)} target="_blank" rel="noopener">Écrire sur WhatsApp</a></p></div>
-<h2>Biens récents</h2>
-<div class="cards">{(biens.data ?? []).map((i) => <PropertyCard item={i} />)}</div>
-<p><a href="/biens">Voir tous les biens →</a></p>
-<h2>Services techniques</h2><p>Électricité bâtiment, installation photovoltaïque et maintenance.</p><p><a href="/services-techniques">Voir les services →</a></p></div>
+<section class="hero"><div class="w">
+  <div>
+    <h1>Louez à Logpom ou Logbessou.</h1>
+    <p class="lead">{client.description}</p>
+    <div class="acts">
+      <a class="btn sun" href="/biens">Voir les biens</a>
+      <a class="btn ghost" href={hello} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />Écrire sur WhatsApp</a>
+    </div>
+  </div>
+  <Facade />
+</div></section>
+
+<div class="finder"><form method="get" action="/biens">
+  <label>Quartier<select name="quartier"><option value="">Tous les quartiers</option><option value="Logpom">Logpom</option><option value="Logbessou">Logbessou</option><option value="autre">Autre</option></select></label>
+  <label>Type de logement<select name="type"><option value="">Studio ou appartement</option><option value="studio">Studio</option><option value="appartement">Appartement</option></select></label>
+  <label>Budget maximum (FCFA)<input name="budget" inputmode="numeric" pattern="[0-9]{1,9}" placeholder="ex. 75000" /></label>
+  <button class="btn" type="submit"><Icon name="search" size={20} />Chercher</button>
+</form></div>
+
+<div class="sec">
+  <div class="sh"><div><h2>Biens récents</h2><p>Studios et appartements disponibles, avec le prix du loyer et la date de disponibilité.</p></div><a class="lnk" href="/biens">Tous les biens <Icon name="arrow" size={18} /></a></div>
+  {!biens.data && <div class="empty"><b>Le catalogue est momentanément indisponible.</b><p>Réessayez dans un instant ou écrivez-nous sur WhatsApp.</p></div>}
+  <div class="cards">{(biens.data ?? []).map((i) => <PropertyCard item={i} />)}</div>
+</div>
+
+<div class="sec"><div class="sh"><div><h2>Visiter en trois étapes</h2></div></div>
+  <ol class="steps">
+    <li><b>Écrivez-nous</b><span>Sur WhatsApp, indiquez le bien ou le quartier qui vous plaît.</span></li>
+    <li><b>Choisissez un créneau</b><span>L'assistant vous propose des horaires libres, un agent confirme.</span></li>
+    <li><b>Visitez le logement</b><span>Un agent vous accueille sur place, à l'heure convenue.</span></li>
+  </ol>
+</div>
+
+<section class="band"><div class="w">
+  <div><h2>Une panne ? Du solaire à poser ?</h2><p>Nos techniciens interviennent à Douala pour que le courant arrive là où vous en avez besoin.</p><p style="margin-top:22px"><a class="btn sun" href="/services-techniques">Voir les services</a></p></div>
+  <div class="svc">
+    <a href="/services-techniques"><span class="ic"><Icon name="bolt" size={24} /></span><div><b>Électricité bâtiment</b><span>Installation, mise aux normes, dépannage</span></div></a>
+    <a href="/services-techniques"><span class="ic"><Icon name="sun" size={24} /></span><div><b>Installation photovoltaïque</b><span>Panneaux, batteries et onduleurs</span></div></a>
+    <a href="/services-techniques"><span class="ic"><Icon name="wrench" size={24} /></span><div><b>Maintenance</b><span>Contrôles et interventions régulières</span></div></a>
+  </div>
+</div></section>
+
+<div class="cta"><div><h2>Une question avant de visiter ?</h2><a class="btn sun" href={hello} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />Écrire sur WhatsApp</a></div></div>
 </Base>

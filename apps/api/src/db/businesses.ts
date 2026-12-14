@@ -1,8 +1,7 @@
 /**
- * Accès « identité » aux commerçants (IA-1). Les routes métier sont dans routes/business (IA-4).
+ * Accès « identité » aux commerçants. Les routes métier sont dans routes/business.
  */
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { BusinessRow } from '@template/shared';
 
 export type BusinessRole = 'owner' | 'admin' | 'manager' | 'support';
 export const BUSINESS_ROLES: readonly BusinessRole[] = ['owner', 'admin', 'manager', 'support'];
@@ -80,18 +79,4 @@ async function tryClaimOwnership(db: SupabaseClient, userId: string, businessId:
   });
   if (rpcError) throw new Error(`claim_business_ownership a échoué : ${rpcError.message}`);
   return data === true;
-}
-
-/** Anonymise un client final (vie privée). Renvoie les chemins Storage à supprimer par l'appelant. */
-export async function anonymizeContact(
-  db: SupabaseClient,
-  businessId: string,
-  contactId: string
-): Promise<{ contact_id: string; messages_scrubbed: number; media_paths: string[] }> {
-  const { data, error } = await db.rpc('anonymize_contact', {
-    p_business_id: businessId,
-    p_contact_id: contactId
-  });
-  if (error) throw new Error(`Anonymisation impossible : ${error.message}`);
-  return data as { contact_id: string; messages_scrubbed: number; media_paths: string[] };
 }

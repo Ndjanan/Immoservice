@@ -1,5 +1,5 @@
 /**
- * Point d'entrée de la zone WhatsApp (IA-2).
+ * Point d'entrée de la zone WhatsApp.
  * Exports figés : createMessenger(env). Voir aussi routes.ts (whatsappRoutes) et connect.ts.
  */
 import type { Messenger } from "../../../../packages/shared/src/contracts";

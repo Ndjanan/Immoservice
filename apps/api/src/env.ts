@@ -1,66 +1,38 @@
 /**
- * Bindings Cloudflare Workers + variables Hono (IA-1).
- *
- * Les NOMS ci-dessous sont figés par le contrat commun : ne pas renommer.
- * Les secrets se définissent avec `wrangler secret put <NOM>` (prod) ou `.dev.vars` (local).
+ * Bindings Cloudflare + variables Hono. Les secrets se définissent avec `wrangler secret put <NOM>` (prod) ou `.dev.vars` (local).
  * Seules les valeurs non secrètes sont dans `wrangler.toml` ([vars]).
  */
-import type { IncomingJob } from '@template/shared';
+import type { IncomingJob } from '@immoservice/shared';
 
 export interface Bindings {
-  // --- Supabase ---
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
-  /** SECRET. Contourne la RLS : uniquement côté serveur, filtrer par business_id du JWT. */
+  /** SECRET. Contourne la RLS : côté serveur uniquement, toujours filtrer par business_id. */
   SUPABASE_SERVICE_ROLE_KEY: string;
-
-  // --- Zernio (WhatsApp) ---
+  /** SECRETS WhatsApp (Zernio). */
   ZERNIO_API_KEY: string;
   ZERNIO_WEBHOOK_SECRET: string;
-
-  // --- Fournisseur LLM compatible OpenAI (couche IA, IA-3) ---
-  FREELLM_BASE_URL: string;
-  FREELLM_API_KEY: string;
-
-  // --- Exploitation ---
-  /** 'dev' | 'prod' (valeur libre : ne jamais en dépendre pour la sécurité). */
-  APP_ENV: string;
-  /** Origine autorisée par CORS (URL du dashboard). */
-  CORS_ORIGIN: string;
-  /** URL publique du dashboard (liens dans les messages). */
-  PUBLIC_DASHBOARD_URL: string;
-  /**
-   * UUID de l'entreprise servie par CE déploiement (1 déploiement = 1 client). Défini par
-   * scripts/new-client dans wrangler.toml ([vars], non secret). Quand il est défini, toute requête
-   * (JWT, webhook, API publique) est confinée à cette entreprise. Absent = déploiement multi-entreprises
-   * (console d'administration de la plateforme).
-   */
-  BUSINESS_ID?: string;
-  /** "false" = panier, commandes, livraison et paiement désactivés (absent = activés). */
-  COMMERCE_ENABLED?: string;
-  /** "immobilier" = catalogue et assistant Immoservice. */
-  CATALOG_MODE?: string;
+  /** VAPID_PRIVATE_KEY est un secret. */
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
-  /** Cloudflare Images : conversion WebP des photos du site. Absent = photo d'origine. */
-  IMAGE_TOOLS?: any;
+
+  /** UUID de l'agence : toute requête est confinée à cette entreprise. */
+  BUSINESS_ID?: string;
+  APP_ENV: string;
+  CORS_ORIGIN: string;
+  PUBLIC_DASHBOARD_URL: string;
   PUBLIC_SITE_URL?: string;
-  PUBLIC_API_URL?: string;
-  SITE_URL?: string;
   CACHE_VERSION?: string;
 
-  // --- Bindings Cloudflare ---
-  /** Queue des messages WhatsApp entrants (producteur : webhook IA-2, consommateur : engine/queue.ts). */
   INCOMING_MESSAGES: Queue<IncomingJob>;
-  /** Workers AI (transcription, embeddings...). */
+  /** Transcription des vocaux. */
   AI: Ai;
-  /** KV : rate limiting, caches courts. */
+  /** Limites de débit et version du catalogue. */
   CACHE: KVNamespace;
-  /** Fichiers statiques du client (site vitrine à la racine, tableau de bord sous /admin/). */
   ASSETS?: Fetcher;
-  /** R2 optionnel. Par défaut on utilise Supabase Storage ; ne pas dépendre de ce binding. */
-  IMAGES?: R2Bucket;
+  /** Cloudflare Images : photos du site en WebP. Absent = photo d'origine. */
+  IMAGE_TOOLS?: any;
 }
 
 /** Alias : certains fichiers du socle importent `Env`. */

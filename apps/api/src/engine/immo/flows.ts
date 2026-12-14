@@ -7,7 +7,7 @@ import { BUFFER_MIN, computeSlots, eligibleForIntervention, eligibleForVisit, ty
 const VISIT_MIN = 45, INTERVENTION_MIN = 90;
 const COMMANDS = "Vous pouvez écrire « modifier », « annuler », « confirmer » ou « agent ».";
 const say = (c: Ctx, t: string) => sendText(c, t).then(() => undefined);
-const store = (c: Ctx) => { if (!c.deps.booking) throw new Error("booking_store_absent"); return c.deps.booking; };
+const store = (c: Ctx) => c.deps.booking;
 const who = (c: Ctx, name?: string) => name || c.contact.displayName || c.contact.whatsappId;
 const when = (iso: string) => formatDateTimeFr(iso);
 
@@ -221,7 +221,6 @@ export async function runCommand(c: Ctx, command: Command): Promise<boolean> {
 
 /** Pendant le transfert : seules ces commandes réveillent le bot. true = traité. */
 export async function handleImmoHandover(c: Ctx, text: string): Promise<boolean> {
-  if (!c.deps.booking) return false;
   const command = commandOf(text);
   if (command) return (await runCommand(c, command));
   const d = c.state.immo;

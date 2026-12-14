@@ -4,7 +4,7 @@ import { ApiError } from './types';
 /** Bucket privé (créé par la migration 0300). Tout passe par des URLs signées. */
 export const BUCKET = 'catalog-images';
 export const MAX_IMAGES_PER_ITEM = 8;
-export const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as const;
+export const IMAGE_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png' } as const;
 export type ImageMime = keyof typeof IMAGE_TYPES;
 const SIGNED_URL_TTL_SEC = 3600;
 

@@ -1,6 +1,6 @@
 /**
  * Normalisation des numéros en E.164.
- * `makeNormalizer(fn)` essaie d'abord `normalizePhone` d'IA-1 (source de vérité du projet), puis retombe sur
+ * `makeNormalizer(fn)` essaie d'abord `normalizePhone` (source de vérité du projet), puis retombe sur
  * une version locale prudente si la fonction lève une erreur ou ne renvoie rien.
  */
 export type PhoneNormalizer = (raw: string) => string;

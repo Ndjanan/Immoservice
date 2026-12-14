@@ -6,9 +6,8 @@ import { ToastProvider } from "../components/toast";
 import type { Me } from "../lib/types";
 
 export const baseMe = (over: Partial<Me> = {}): Me => ({
-  user_id: "u1", role: "member", is_staff: false, whatsapp: null, bot: { id: "b1", name: "Bot", welcome_message: "Bonjour", is_enabled: false, status: "draft", paused_reason: null },
-  business: { id: "m1", business_name: "Boutique Élégance", business_type: null, phone: null, city: null, address: null, tone: "amical", momo_number: null, payment_link: null, payment_instructions: null, levels_enabled: { faq: true, catalog: true, ai: true } },
-  onboarding: { steps: { business: true, payment: false, product: false, faq: false, whatsapp: false, activated: false }, completed: 1, total: 6, done: false }, ...over
+  user_id: "u1", business_role: "owner", whatsapp: null, bot: { id: "b1", welcome_message: "Bonjour", is_enabled: false, status: "draft" },
+  business: { id: "m1", business_name: "Immoservice", phone: null, city: "Douala", address: null }, ...over
 });
 
 export function renderApp(ui: ReactElement, opts: { path?: string; route?: string; auth?: Partial<AuthValue>; wrap?: (children: ReactNode) => ReactNode } = {}) {

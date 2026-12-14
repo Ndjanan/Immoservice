@@ -35,7 +35,7 @@ export default function ApptCard({ a, resources, onChange }: { a: Appt; resource
   }
 
   return (
-    <article className="card space-y-2">
+    <article className={`card space-y-2 border-l-[5px] ${{ orange: "border-l-sun", green: "border-l-emerald-500", blue: "border-l-sky-500", red: "border-l-red-400", gray: "border-l-slate-300" }[tone]}`}>
       <div className="flex items-start justify-between gap-2">
         <b className="text-lg">{a.starts_at ? `${fmtDateTime(a.starts_at)} – ${fmtTime(a.ends_at!)}` : "Créneau à fixer"}</b><Badge tone={tone}>{label}</Badge>
       </div>

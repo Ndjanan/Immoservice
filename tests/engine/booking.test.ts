@@ -37,14 +37,13 @@ function fakeBooking(w: World) {
   return { rows, notes, expired, store };
 }
 
-const studio: CatalogItem = { id: "studio", businessId: BUSINESS_ID, kind: "product", name: "Studio à Logpom", priceXaf: 80000, variants: [], stockQuantity: null, isAvailable: true, imagePath: null,
+const studio: CatalogItem = { id: "studio", businessId: BUSINESS_ID, kind: "product", name: "Studio à Logpom", priceXaf: 80000, isAvailable: true, imagePath: null,
   listingType: "location", reference: "IMMO-001", slug: "studio", attributes: { type: "studio", quartier: "Logpom", pieces: 1 } };
 const elec = { ...studio, id: "elec", kind: "service" as const, listingType: "service" as const, reference: "SERV-001", name: "Électricité", attributes: { categorie: "electricite" } as never };
 
 let w: World, f: ReturnType<typeof fakeBooking>;
 beforeEach(() => {
   w = makeWorld();
-  Object.assign(w.store.ctx.business, { immo: true, commerce: false, businessName: "Immoservice" });
   w.store.catalog = [studio, elec];
   f = fakeBooking(w);
 });

@@ -2,11 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ToastProvider } from "../components/toast";
-import AgendaPage from "../pages/immo/AgendaPage";
-import ImmoHomePage from "../pages/immo/ImmoHomePage";
-import LeadsPage from "../pages/immo/LeadsPage";
-import ResourcesPage from "../pages/immo/ResourcesPage";
-import StatsPage from "../pages/immo/StatsPage";
+import AgendaPage from "../pages/AgendaPage";
+import HomePage from "../pages/HomePage";
+import LeadsPage from "../pages/LeadsPage";
+import ResourcesPage from "../pages/ResourcesPage";
+import StatsPage from "../pages/StatsPage";
 
 const appt = { id: "a1", kind: "visit", status: "requested", starts_at: "2099-01-05T09:00:00Z", ends_at: "2099-01-05T09:45:00Z", hold_expires_at: "2099-01-05T08:00:00Z",
   address: null, notes: null, has_photo: false, client: { name: "Jean", phone: "+237677000000" }, resource: { id: "r1", name: "Agent A" }, item: { name: "Studio", reference: "IMMO-001" } };
@@ -22,7 +22,7 @@ const show = (el: React.ReactElement) => render(<MemoryRouter><ToastProvider>{el
 
 describe("écrans Immoservice", () => {
   beforeEach(() => vi.clearAllMocks());
-  it("accueil : rendez-vous du jour et compteurs", async () => { show(<ImmoHomePage />); expect(await screen.findByText(/IMMO-001/)).toBeTruthy(); expect(screen.getByText("Nouveaux prospects")).toBeTruthy(); });
+  it("accueil : rendez-vous du jour et compteurs", async () => { show(<HomePage />); expect(await screen.findByText(/IMMO-001/)).toBeTruthy(); expect(screen.getByText("Nouveaux prospects")).toBeTruthy(); });
   it("agenda : la demande à confirmer propose « Confirmer »", async () => { show(<AgendaPage />); expect(await screen.findByRole("button", { name: "Confirmer" })).toBeTruthy(); });
   it("prospects, équipe et statistiques s'affichent", async () => {
     show(<><LeadsPage /><ResourcesPage /><StatsPage /></>);

@@ -5,6 +5,7 @@ import { Button, Field } from "../components/ui";
 import { authPhoneEnabled, supabase } from "../lib/supabase";
 import { useAuth } from "./AuthProvider";
 import { BRAND, BRAND_INITIAL } from "../lib/brand";
+import Facade from "../components/Facade";
 
 /** « code » = code à usage unique par e-mail · « password » = e-mail + mot de passe (secours admin) · « phone » = code par SMS. */
 type Mode = "code" | "password" | "phone";
@@ -98,24 +99,21 @@ export default function LoginPage() {
   const formCls = "card space-y-4 !rounded-[20px] !p-6 shadow-soft";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[linear-gradient(180deg,#F7F9FF,#F4F7FE)]">
-      {/* Cercle et pastilles : décor du bandeau d'accueil du site */}
-      <div aria-hidden className="pointer-events-none absolute -left-40 -top-52 h-[520px] w-[520px] rounded-full bg-[#E3EBFF] [animation:flt_9s_ease-in-out_infinite]" />
-      <div aria-hidden className="pointer-events-none absolute right-6 top-6 hidden h-24 w-24 opacity-35 [animation:drift_5s_linear_infinite] [background:radial-gradient(#1F5BFF_2px,transparent_2.5px)_0_0/14px_14px] md:block" />
+    <main className="min-h-screen bg-slate-50 md:grid md:grid-cols-[1.05fr_.95fr]">
+      {/* Panneau sombre : l'immeuble s'allume fenêtre après fenêtre */}
+      <section className="hero-grad relative flex flex-col overflow-hidden px-7 pb-0 pt-8 text-white md:min-h-screen md:px-12 md:pt-12">
+        <div className="flex items-center gap-3"><span className="relative grid h-11 w-11 place-items-center rounded-[13px] bg-brand-700 text-xl font-extrabold">{BRAND_INITIAL}<i className="absolute -right-0.5 -top-0.5 h-3 w-3 rounded-full border-2 border-navy bg-sun" /></span><span className="text-2xl font-extrabold tracking-tight">{BRAND}</span></div>
+        <h1 className="mt-10 max-w-md text-4xl font-extrabold leading-[1.02] tracking-[-.045em] md:text-6xl">Connexion à votre espace</h1>
+        <p className="mt-4 max-w-sm text-lg text-[#B9D3CA]">Rendez-vous, biens et demandes au même endroit.</p>
+        <ul className="mt-6 hidden gap-3 text-sm font-semibold md:grid">
+          <li className="flex items-center gap-3"><i className="grid h-9 w-9 place-items-center rounded-full bg-sun text-navy"><MessageCircle size={18} /></i>Messages WhatsApp, rendez-vous et prospects réunis</li>
+          <li className="flex items-center gap-3"><i className="grid h-9 w-9 place-items-center rounded-full border-[1.5px] border-white/30 text-white"><ShieldCheck size={18} /></i>Accès réservé à l’équipe</li>
+        </ul>
+        <Facade className="mt-auto max-h-[300px] w-full md:max-h-[420px]" />
+      </section>
 
-      <div className="relative mx-auto grid min-h-screen max-w-5xl items-center gap-10 px-5 py-10 md:grid-cols-[1.02fr_.98fr]">
-        <section>
-          <div className="mb-6 flex items-center gap-3"><span className="grid h-12 w-12 place-items-center rounded-[14px] bg-brand-700 text-2xl font-extrabold text-white">{BRAND_INITIAL}</span><span className="text-3xl font-extrabold tracking-tight">{BRAND}</span></div>
-          <p className="text-sm font-bold text-brand-700">Espace commerçant</p>
-          <h1 className="mt-2 text-4xl font-extrabold leading-[1.08] tracking-[-.035em] md:text-5xl">Connexion à votre espace</h1>
-          <p className="mt-3 max-w-md text-slate-500">Votre commerce, toujours disponible sur WhatsApp.</p>
-          <ul className="mt-6 hidden gap-3 text-sm font-semibold text-slate-700 md:grid">
-            <li className="flex items-center gap-3"><i className="grid h-9 w-9 place-items-center rounded-full bg-emerald-600 text-white"><MessageCircle size={18} /></i>Commandes et messages WhatsApp au même endroit</li>
-            <li className="flex items-center gap-3"><i className="grid h-9 w-9 place-items-center rounded-full border-[1.5px] border-brand-200 bg-white text-brand-700"><ShieldCheck size={18} /></i>Accès réservé au propriétaire</li>
-          </ul>
-        </section>
-
-        <section>
+      <div className="mx-auto flex w-full max-w-md items-center px-5 py-10 md:min-h-screen md:py-12">
+        <section className="w-full">
           {!sent && (
             <div className="mb-3 grid gap-2" style={{ gridTemplateColumns: `repeat(${modes.length}, minmax(0, 1fr))` }} role="tablist">
               {modes.map((m) => (

@@ -76,7 +76,7 @@ describe('requireBusiness', () => {
     const r = await app().request('/business?business_id=m-evil', { headers: { Authorization: 'Bearer tok', 'X-Business-Id': 'm-evil' } }, env);
     expect((await J(r)).data.businessId).toBe('m-1');
   });
-  it('403 si aucun commerçant', async () => {
+  it('403 si aucun membre', async () => {
     findBusiness.mockResolvedValue({ ok: false, reason: 'not_member' });
     const r = await call('/business');
     expect(r.status).toBe(403);

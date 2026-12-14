@@ -82,7 +82,7 @@ export function paginate<T>(rows: T[], page: number, limit: number) {
 
 // ---------- Propriété des données ----------
 /**
- * Lit UNE ligne appartenant au commerçant du JWT. Si elle n'existe pas OU appartient à un autre commerçant : 404
+ * Lit UNE ligne appartenant à l'équipe du JWT. Si elle n'existe pas OU appartient à un autre commerçant : 404
  * (même réponse dans les deux cas, pour ne rien révéler).
  */
 export async function getOwned(
@@ -124,7 +124,7 @@ export function handleError(err: Error, c: Context) {
   if (err instanceof ApiError) {
     return c.json({ error: { code: err.code, message: err.message } }, err.status as ContentfulStatusCode);
   }
-  if (err instanceof HTTPException) return err.getResponse(); // 401/403 posés par le middleware d'IA-1
+  if (err instanceof HTTPException) return err.getResponse(); // 401/403 posés par le middleware
   console.error(JSON.stringify({ level: 'error', scope: 'business-api', action: 'unhandled', message: err.message }));
   return c.json({ error: { code: 'erreur_interne', message: GENERIC_DB_MESSAGE } }, 500);
 }

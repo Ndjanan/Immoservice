@@ -136,13 +136,9 @@ export const authMock = {
   getSupabaseAdmin: () => fake
 };
 
-// ---------- Fausses couches des autres IA (couture adapters.ts) ----------
-export const ai = { enhanceImage: vi.fn() };
+// ---------- Fausses intégrations (couture adapters.ts) ----------
 export const adaptersMock = {
-  aiService: () => ai,
-  reindexItem: vi.fn(async () => {}),
   botAccess: vi.fn(async () => ({ allowed: true })),
-  markPaymentReceived: vi.fn(async (_env: any, a: { orderId: string }) => { const o = fake.rows('orders').find((r) => r.id === a.orderId); if (o) { o.status = 'paid'; o.paid_at = new Date().toISOString(); } return { notified: true }; }),
   businessReply: vi.fn(async () => {}),
   resumeBotFor: vi.fn(async () => {}),
   beginWhatsappConnection: vi.fn(async () => ({ url: 'https://connect.example/start' })),
@@ -173,8 +169,8 @@ export function seedTwoBusinesses() {
   Object.values(adaptersMock).forEach((m: any) => m.mockClear?.());
   fake.seed('profiles', [{ id: U_A, role: 'member' }, { id: U_B, role: 'member' }, { id: U_NEW, role: 'member' }]);
   fake.seed('businesses', [
-    { id: M_A, owner_user_id: U_A, business_name: 'Boutique A', tone: 'amical', momo_number: '+237677000001' },
-    { id: M_B, owner_user_id: U_B, business_name: 'Boutique B', tone: 'formel' }
+    { id: M_A, owner_user_id: U_A, business_name: 'Agence A' },
+    { id: M_B, owner_user_id: U_B, business_name: 'Agence B' }
   ]);
   fake.seed('business_users', [
     { business_id: M_A, user_id: U_A, role: 'owner' },

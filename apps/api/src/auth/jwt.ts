@@ -1,5 +1,5 @@
 /**
- * Vérification des JWT Supabase (IA-1).
+ * Vérification des JWT Supabase.
  *
  * Voie normale (clés de signature ASYMÉTRIQUES ES256/RS256, défaut des projets Supabase) :
  *   signature vérifiée LOCALEMENT avec les clés publiques de

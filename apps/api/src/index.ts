@@ -1,12 +1,6 @@
 /**
- * Worker Cloudflare (un déploiement = UNE entreprise cliente, voir docs/ARCHITECTURE_MULTI_TENANT.md).
- *
- *   /                  site vitrine ; /admin/ tableau de bord (fichiers statiques, binding ASSETS)
- *   /webhooks/zernio   WhatsApp entrant (signature vérifiée → file d'attente)      — whatsapp/
- *   /api/business/*    tableau de bord de l'entreprise (JWT + appartenance + rôle) — routes/business/
- *   /public/*          API publique du site vitrine (données publiées uniquement)  — routes/public/
- *   queue              moteur conversationnel (messages WhatsApp entrants)         — engine/
- *   scheduled          tâches planifiées (rappels de rendez-vous, rétention)         — cron/
+ * Le Worker Immoservice : site (SSR), tableau de bord /admin, API /api/business et /public,
+ * webhook WhatsApp, file d'attente (assistant) et tâches planifiées.
  */
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';

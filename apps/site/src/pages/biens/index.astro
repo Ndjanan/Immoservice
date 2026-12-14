@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import PropertyCard from '../../components/PropertyCard.astro';
+import Icon from '../../components/Icon.astro';
 import { listItems } from '../../lib/api';
 
 const p = Astro.url.searchParams;
@@ -15,15 +16,16 @@ const pages = Math.max(1, Math.ceil(res.total / 12));
 const link = (n: number) => `/biens?${new URLSearchParams({ ...(quartier && { quartier }), ...(type && { type }), ...(budget && { budget }), page: String(n) })}`;
 ---
 <Base title="Biens disponibles" description="Studios et appartements à louer à Logpom et Logbessou, Douala.">
-<div class="sec"><h1>Nos biens</h1>
-<form class="form" method="get" action="/biens">
-  <label>Quartier<select name="quartier"><option value="">Tous</option>{['Logpom', 'Logbessou', 'autre'].map((q) => <option value={q} selected={q === quartier}>{q === 'autre' ? 'Autre' : q}</option>)}</select></label>
-  <label>Type<select name="type"><option value="">Tous</option><option value="studio" selected={type === 'studio'}>Studio</option><option value="appartement" selected={type === 'appartement'}>Appartement</option></select></label>
-  <label>Budget maximum (FCFA)<input name="budget" inputmode="numeric" pattern="[0-9]{1,9}" value={budget} /></label>
-  <button class="btn" type="submit">Filtrer</button>
-</form>
-{!res.data && <p>Le catalogue est momentanément indisponible. Réessayez dans un instant.</p>}
-{res.data && res.data.length === 0 && <p>Aucun bien ne correspond. <a href="/biens">Voir tous les biens</a></p>}
-<div class="cards">{(res.data ?? []).map((i) => <PropertyCard item={i} />)}</div>
-{pages > 1 && <nav class="pager" aria-label="Pagination">{page > 1 && <a href={link(page - 1)}>← Précédent</a>}<span>Page {page} / {pages}</span>{page < pages && <a href={link(page + 1)}>Suivant →</a>}</nav>}
+<div class="w">
+  <div class="ph1"><h1>Nos biens</h1><p id="n">{res.data ? `${res.total} logement${res.total > 1 ? 's' : ''} à Logpom et Logbessou.` : 'Studios et appartements à Logpom et Logbessou.'}</p></div>
+  <div class="bar"><form method="get" action="/biens">
+    <label>Quartier<select name="quartier"><option value="">Tous</option>{['Logpom', 'Logbessou', 'autre'].map((q) => <option value={q} selected={q === quartier}>{q === 'autre' ? 'Autre' : q}</option>)}</select></label>
+    <label>Type<select name="type"><option value="">Tous</option><option value="studio" selected={type === 'studio'}>Studio</option><option value="appartement" selected={type === 'appartement'}>Appartement</option></select></label>
+    <label>Budget maximum (FCFA)<input name="budget" inputmode="numeric" pattern="[0-9]{1,9}" value={budget} /></label>
+    <button class="btn" type="submit"><Icon name="search" size={20} />Filtrer</button>
+  </form></div>
+  {!res.data && <div class="empty"><b>Le catalogue est momentanément indisponible.</b><p>Réessayez dans un instant.</p></div>}
+  {res.data && res.data.length === 0 && <div class="empty"><b>Aucun bien ne correspond.</b><p>Essayez un autre quartier ou un budget plus large.</p><p style="margin-top:14px"><a class="lnk" href="/biens">Voir tous les biens</a></p></div>}
+  <div class="cards" style="margin-top:22px">{(res.data ?? []).map((i) => <PropertyCard item={i} />)}</div>
+  {pages > 1 && <nav class="pager" aria-label="Pagination">{page > 1 && <a href={link(page - 1)}>← Précédent</a>}<span>Page {page} / {pages}</span>{page < pages && <a href={link(page + 1)}>Suivant →</a>}</nav>}
 </div></Base>

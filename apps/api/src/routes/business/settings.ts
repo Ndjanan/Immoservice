@@ -2,146 +2,55 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import { beginWhatsappConnection, botAccess, diagnoseWhatsapp, ensureWhatsappWebhook, whatsappStatus } from './adapters';
 import { resolveBusinessAccess } from '../../db/businesses';
-import { db, ok, parseBody, unwrap, unwrapCount, type Ctx } from './http';
+import { db, ok, parseBody, unwrap, type Ctx } from './http';
 import { ApiError, type BusinessEnv, type Row } from './types';
-import { optionalHttpsUrl, optionalPhone, optionalText } from './validators';
+import { optionalPhone, optionalText } from './validators';
 
-/** Routes accessibles avec un simple compte connecté (le commerce n'existe peut-être pas encore) : requireAuth. */
+/** Accessible avec un simple compte connecté : requireAuth. */
 export const accountRoutes = new Hono<BusinessEnv>();
-/** Routes réservées à un commerçant existant : requireBusiness. */
+/** Réservé à l'équipe : requireBusiness. */
 export const settingsRoutes = new Hono<BusinessEnv>();
 
-const STAFF_ROLES = ['admin', 'support', 'finance', 'super_admin'];
-// Valeurs de connection_status considérées comme « WhatsApp connecté » — À VÉRIFIER avec IA-2 (QUESTIONS_OUVERTES.md).
 const CONNECTED = ['connected', 'active', 'open'];
 const isConnected = (wa: Row | null) => !!wa && CONNECTED.includes(String(wa.connection_status));
 
-const businessOut = (m: Row) => ({
-  id: m.id, business_name: m.business_name, business_type: m.business_type ?? null, phone: m.phone ?? null, city: m.city ?? null, address: m.address ?? null,
-  tone: m.tone ?? 'amical', momo_number: m.momo_number ?? null, payment_link: m.payment_link ?? null, payment_instructions: m.payment_instructions ?? null,
-  levels_enabled: m.levels_enabled ?? { faq: true, catalog: true, ai: true }
-});
-const botOut = (b: Row) => ({ id: b.id, name: b.name ?? null, welcome_message: b.welcome_message ?? null, is_enabled: !!b.is_enabled, status: b.status ?? 'draft', paused_reason: b.paused_reason ?? null });
-const waOut = (wa: Row | null) => (wa ? { phone_number: wa.phone_number ?? null, connection_status: wa.connection_status ?? null, connected: isConnected(wa) } : null);
+const businessOut = (m: Row) => ({ id: m.id, business_name: m.business_name, phone: m.phone ?? null, city: m.city ?? null, address: m.address ?? null });
+const botOut = (b: Row) => ({ id: b.id, welcome_message: b.welcome_message ?? null, is_enabled: !!b.is_enabled, status: b.status ?? 'draft' });
+const waOut = (wa: Row | null) => (wa ? { phone_number: wa.phone_number ?? null, connected: isConnected(wa) } : null);
 
-/** Entreprise de l'utilisateur, résolue par appartenance (business_users) et confinée à BUSINESS_ID du déploiement. */
+/** L'agence, si l'utilisateur en est membre (business_users), et rien d'autre que BUSINESS_ID. */
 async function loadAccount(c: Ctx, userId: string) {
+  const none = { business: null, bot: null, wa: null, role: null as string | null };
   const access = await resolveBusinessAccess(db(c), userId, { deploymentBusinessId: c.env.BUSINESS_ID || null });
-  if (!access.ok) return { business: null, bot: null, wa: null, role: null as string | null };
+  if (!access.ok) return none;
   const business = unwrap(await db(c).from('businesses').select('*').eq('id', access.access.id).is('deleted_at', null).maybeSingle(), 'me:business') as Row | null;
-  if (!business) return { business: null, bot: null, wa: null, role: null as string | null };
+  if (!business) return none;
   const bot = unwrap(await db(c).from('bots').select('*').eq('business_id', business.id).maybeSingle(), 'me:bot') as Row | null;
   const waRows = unwrap(await db(c).from('whatsapp_accounts').select('*').eq('business_id', business.id).order('created_at', { ascending: false }).limit(1), 'me:wa') as Row[];
   return { business, bot, wa: waRows[0] ?? null, role: access.access.role as string };
 }
 
-// ---------- GET /me : tout ce dont l'application a besoin au démarrage + progression du parcours guidé ----------
 accountRoutes.get('/me', async (c) => {
-  const userId = c.var.userId;
-  const profile = unwrap(await db(c).from('profiles').select('role').eq('id', userId).maybeSingle(), 'me:profile') as Row | null;
-  const role = String(profile?.role ?? 'member');
-  const { business, bot, wa, role: businessRole } = await loadAccount(c, userId);
-  if (!business) {
-    return ok(c, { user_id: userId, role, business_role: null, is_staff: STAFF_ROLES.includes(role), business: null, bot: null, whatsapp: null, onboarding: { steps: null, completed: 0, total: 6, done: false } });
-  }
-  const [products, faqs] = await Promise.all([
-    unwrapCount(await db(c).from('catalog_items').select('id', { count: 'exact', head: true }).eq('business_id', business.id).is('deleted_at', null), 'me:products'),
-    unwrapCount(await db(c).from('faqs').select('id', { count: 'exact', head: true }).eq('business_id', business.id), 'me:faqs')
-  ]);
-  const steps = {
-    business: true,
-    payment: !!(business.momo_number || business.payment_link || business.payment_instructions),
-    product: products > 0,
-    faq: faqs > 0,
-    whatsapp: isConnected(wa),
-    activated: !!bot?.is_enabled
-  };
-  // Vente désactivée : l'étape « paiement » n'existe pas.
-  const shown: Partial<typeof steps> = { ...steps };
-  if (c.env?.COMMERCE_ENABLED === 'false') delete shown.payment;
-  const total = Object.keys(shown).length;
-  const completed = Object.values(shown).filter(Boolean).length;
-  return ok(c, {
-    user_id: userId, role, business_role: businessRole, is_staff: STAFF_ROLES.includes(role),
-    business: businessOut(business), bot: bot ? botOut(bot) : null, whatsapp: waOut(wa),
-    onboarding: { steps: shown, completed, total, done: completed === total }
-  });
+  const { business, bot, wa, role } = await loadAccount(c, c.var.userId);
+  return ok(c, { user_id: c.var.userId, business_role: role, business: business ? businessOut(business) : null, bot: bot ? botOut(bot) : null, whatsapp: waOut(wa) });
 });
 
-// ---------- POST /register : étape 1 du parcours (nom du commerce). Idempotent. ----------
-const registerSchema = z.object({
-  business_name: z.string().trim().min(2).max(80),
-  business_type: optionalText(60).optional(),
-  city: optionalText(60).optional(),
-  phone: optionalPhone.optional()
-}).strict();
-
-accountRoutes.post('/register', async (c) => {
-  // Un déploiement client est lié à UNE entreprise créée par l'opérateur : pas d'inscription libre.
-  if (c.env.BUSINESS_ID) throw new ApiError(403, 'inscription_desactivee', "Les inscriptions sont fermées sur ce site. Utilisez l'adresse e-mail communiquée à votre prestataire.");
-  const body = await parseBody(c, registerSchema);
-  const userId = c.var.userId;
-  const existing = await loadAccount(c, userId);
-  if (existing.business) return ok(c, { business: businessOut(existing.business), created: false });
-
-  // le profil est normalement créé à l'inscription ; on le garantit sans jamais toucher à un rôle existant
-  unwrap(await db(c).from('profiles').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true }), 'register:profile');
-  const business = unwrap(
-    await db(c).from('businesses').insert({ ...body, owner_user_id: userId, tone: 'amical', levels_enabled: { faq: true, catalog: true, ai: true } }).select('*').single(), 'register:business'
-  ) as Row;
-  // le propriétaire devient membre « owner » (le trigger SQL le fait aussi ; ici on l'assure explicitement)
-  // (le trigger SQL a déjà pu créer la ligne : une violation d'unicité 23505 est normale et ignorée)
-  const mem = await db(c).from('business_users').insert({ business_id: business.id, user_id: userId, role: 'owner' });
-  if (mem.error && (mem.error as { code?: string }).code !== '23505') unwrap(mem, 'register:membership');
-  unwrap(
-    await db(c).from('bots').insert({
-      business_id: business.id, name: body.business_name, status: 'draft', is_enabled: false,
-      welcome_message: `Bonjour 👋 Bienvenue chez ${body.business_name} ! Comment puis-je vous aider ?`
-    }), 'register:bot'
-  );
-  return ok(c, { business: businessOut(business), created: true }, undefined, 201);
-});
-
-// ---------- Paramètres du bot ----------
 const settingsSchema = z.object({
-  business: z.object({
-    business_name: z.string().trim().min(2).max(80),
-    business_type: optionalText(60),
-    phone: optionalPhone,
-    city: optionalText(60),
-    address: optionalText(200),
-    tone: z.enum(['formel', 'amical', 'decontracte']),
-    momo_number: optionalPhone,
-    payment_link: optionalHttpsUrl,
-    payment_instructions: optionalText(500),
-    levels_enabled: z.object({ faq: z.boolean(), catalog: z.boolean(), ai: z.boolean() }).strict()
-  }).partial().strict().optional(),
-  bot: z.object({ name: z.string().trim().min(1).max(60), welcome_message: z.string().trim().min(1).max(500) }).partial().strict().optional()
+  business: z.object({ business_name: z.string().trim().min(2).max(80), phone: optionalPhone, city: optionalText(60), address: optionalText(200) }).partial().strict().optional(),
+  bot: z.object({ welcome_message: z.string().trim().min(1).max(500) }).partial().strict().optional()
 }).strict().refine((v) => v.business || v.bot, 'Rien à modifier');
-
-settingsRoutes.get('/settings', async (c) => {
-  const { business, bot, wa } = await loadAccount(c, c.var.userId);
-  if (!business) throw new ApiError(404, 'introuvable', 'Commerce introuvable.');
-  return ok(c, { business: businessOut(business), bot: bot ? botOut(bot) : null, whatsapp: waOut(wa) });
-});
 
 settingsRoutes.patch('/settings', async (c) => {
   const body = await parseBody(c, settingsSchema);
   const mid = c.var.businessId;
-  let business: Row | null = null;
-  let bot: Row | null = null;
-  if (body.business && Object.keys(body.business).length) {
-    business = unwrap(await db(c).from('businesses').update(body.business).eq('id', mid).select('*').single(), 'settings:business') as Row;
-  }
-  if (body.bot && Object.keys(body.bot).length) {
-    bot = unwrap(await db(c).from('bots').update(body.bot).eq('business_id', mid).select('*').single(), 'settings:bot') as Row;
-  }
-  const fresh = await loadAccount(c, c.var.userId);
-  return ok(c, { business: businessOut(business ?? fresh.business!), bot: bot ?? fresh.bot ? botOut((bot ?? fresh.bot)!) : null });
+  if (body.business && Object.keys(body.business).length) unwrap(await db(c).from('businesses').update(body.business).eq('id', mid), 'settings:business');
+  if (body.bot && Object.keys(body.bot).length) unwrap(await db(c).from('bots').update(body.bot).eq('business_id', mid), 'settings:bot');
+  const { business, bot } = await loadAccount(c, c.var.userId);
+  return ok(c, { business: businessOut(business!), bot: bot ? botOut(bot) : null });
 });
 
 // ---------- Interrupteur du bot ----------
-// Raisons de pause que le commerçant peut lever lui-même en réessayant (le contrôle d'accès du bot tranche ensuite).
+// Raisons de pause que l'agence peut lever lui-même en réessayant (le contrôle d'accès du bot tranche ensuite).
 const SELF_RESUMABLE = [null, '', 'business', 'not_connected'];
 const ACCESS_MESSAGE: Record<string, string> = {
   paused: 'Votre assistant est en pause. Contactez votre prestataire.',
@@ -177,7 +86,7 @@ settingsRoutes.patch('/bot/enabled', async (c) => {
   return ok(c, botOut(row));
 });
 
-// ---------- Connexion WhatsApp (IA-2) ----------
+// ---------- Connexion WhatsApp ----------
 settingsRoutes.post('/whatsapp/connect', async (c) => {
   try {
     const { url, connected } = await beginWhatsappConnection(c.env, { businessId: c.var.businessId });

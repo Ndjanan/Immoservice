@@ -5,7 +5,7 @@
  * Les codes sont stables (utilisés par le front) ; les messages sont destinés à l'utilisateur.
  */
 import type { Context } from 'hono';
-import type { ApiErrorBody, ApiErrorCode, ApiOkBody } from '@template/shared';
+import type { ApiErrorBody, ApiErrorCode, ApiOkBody } from '@immoservice/shared';
 
 export type ErrorStatus = 400 | 401 | 403 | 404 | 409 | 422 | 429 | 500 | 502 | 503;
 

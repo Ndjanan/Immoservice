@@ -1,12 +1,12 @@
 /**
  * Connexion d'un numéro WhatsApp via Zernio (Embedded Signup / coexistence) et suivi du statut.
- * Utilisé par IA-4 (assistant de connexion du tableau de bord) et IA-5.
+ * Utilisé (assistant de connexion du tableau de bord) et IA-5.
  *
  * Flux (doc : https://docs.zernio.com/platforms/whatsapp/connection) :
  *  1. Un « profil » Zernio par commerçant (externalId = business_id).
  *  2. GET /v1/connect/whatsapp?profileId=&redirect_url=&onboarding=&signup=hosted  →  { authUrl, state }.
- *     On envoie le navigateur du commerçant sur `authUrl` (page hébergée par Zernio, pas la boîte de dialogue Meta).
- *  3. `onboarding` : « business_app » ou absent = coexistence (le commerçant garde son appli WhatsApp Business),
+ *     On envoie le navigateur de l'agence sur `authUrl` (page hébergée par Zernio, pas la boîte de dialogue Meta).
+ *  3. `onboarding` : « business_app » ou absent = coexistence (l'agence garde son appli WhatsApp Business),
  *     « api » = Cloud API seulement.
  *  4. Au retour, le compte WhatsApp apparaît dans GET /v1/accounts ; Zernio envoie aussi un webhook
  *     account.connected (traité dans routes.ts).
@@ -39,8 +39,6 @@ export interface StartConnectionOptions {
   redirectUrl?: string;
   /** Coexistence (défaut) ou Cloud API seule. */
   onboarding?: "business_app" | "api";
-  /** Numéro souhaité (changement de numéro) : départage plusieurs comptes WhatsApp libres chez Zernio. */
-  phone?: string;
 }
 
 function defaultDeps(env: Bindings): ConnectDeps {
@@ -68,24 +66,13 @@ async function ensureProfile(deps: ConnectDeps, botId: string, businessId: strin
 }
 
 
-interface AdoptOptions {
-  /** Défini = changement de numéro : id du compte Zernio actuellement relié (à écarter). `null` si aucun. */
-  switchFrom?: string | null;
-  /** Numéro souhaité, pour départager plusieurs comptes libres (uniquement en changement de numéro). */
-  phone?: string;
-}
-
-const digits = (s?: string | null) => String(s ?? "").replace(/\D/g, "");
-const accountPhone = (a: any): string | undefined => a?.username ?? a?.phoneNumber ?? a?.displayPhoneNumber;
-const samePhone = (a?: string | null, b?: string | null) => !!digits(a) && !!digits(b) && digits(a).slice(-9) === digits(b).slice(-9);
-
 /**
- * Reconnaît un numéro WhatsApp DÉJÀ connecté dans le compte Zernio du commerçant (créé à la main, ou sous un autre profil)
- * et le relie à ce commerce, sans repasser par la connexion Meta. Prudence multi-commerces : on n'adopte que
+ * Reconnaît un numéro WhatsApp DÉJÀ connecté dans le compte Zernio de l'agence (créé à la main, ou sous un autre profil)
+ * et le relie à cette agence, sans repasser par la connexion Meta. Prudence multi-commerces : on n'adopte que
  *  - un compte déjà relié à CE bot, ou
  *  - l'unique compte WhatsApp actif non relié à un autre commerce (s'il y en a plusieurs, on ne devine pas).
  */
-async function adoptExistingAccount(deps: ConnectDeps, botId: string, businessId: string, opts: AdoptOptions = {}): Promise<(ConnectionStatus & { profileId?: string }) | null> {
+async function adoptExistingAccount(deps: ConnectDeps, botId: string, businessId: string): Promise<(ConnectionStatus & { profileId?: string }) | null> {
   try {
     const res: any = await deps.client.request("/v1/accounts", { retries: 1 });
     const list: any[] = res?.accounts ?? res?.data ?? [];
@@ -95,19 +82,9 @@ async function adoptExistingAccount(deps: ConnectDeps, botId: string, businessId
       const id = String(a._id ?? a.id ?? a.accountId ?? "");
       if (id) candidates.push({ a, id, owner: await deps.store.findAccountByZernioId(id) });
     }
-    let pick: (typeof candidates)[number] | undefined;
-    if (opts.switchFrom !== undefined) {
-      // CHANGEMENT DE NUMÉRO (clic explicite sur « Reconnecter ») : le compte déjà relié est exclu, sinon il serait
-      // toujours préféré au nouveau et l'assistant resterait collé à l'ancien numéro. On ne prend qu'un compte LIBRE ;
-      // plusieurs comptes libres → on ne devine pas, sauf si le numéro demandé les départage.
-      const free = candidates.filter((x) => !x.owner && x.id !== opts.switchFrom);
-      const wanted = opts.phone ? free.filter((x) => samePhone(accountPhone(x.a), opts.phone)) : [];
-      pick = wanted.length === 1 ? wanted[0] : free.length === 1 ? free[0] : undefined;
-    } else {
-      const mine = candidates.filter((x) => x.owner?.botId === botId);
-      const free = candidates.filter((x) => !x.owner);
-      pick = mine[0] ?? (free.length === 1 ? free[0] : undefined);
-    }
+    const mine = candidates.filter((x) => x.owner?.botId === botId);
+    const free = candidates.filter((x) => !x.owner);
+    const pick = mine[0] ?? (free.length === 1 ? free[0] : undefined);
     if (!pick) return null;
     const phone = pick.a.username ?? pick.a.phoneNumber ?? pick.a.displayPhoneNumber ?? pick.owner?.phoneNumber ?? undefined;
     const profileId = String(pick.a.profileId ?? pick.a.profile?._id ?? pick.a.profile?.id ?? pick.owner?.zernioProfileId ?? "") || undefined;
@@ -123,15 +100,13 @@ async function adoptExistingAccount(deps: ConnectDeps, botId: string, businessId
 
 export async function startConnection(env: Bindings, botId: string, opts: StartConnectionOptions = {}, deps: ConnectDeps = defaultDeps(env)): Promise<StartConnectionResult> {
   const account = await deps.store.findAccountByBotId(botId);
-  // Le business_id vient du bot : l'appelant (IA-4) a déjà vérifié que ce bot appartient au commerçant du JWT.
+  // Le business_id vient du bot : l'appelant a déjà vérifié que ce bot appartient à l'équipe du JWT.
   const businessId = account?.businessId ?? (await resolveBusinessId(env, botId));
-  // Numéro déjà connecté chez Zernio ? On le relie directement.
-  //  - pas encore relié : on adopte le compte déjà relié à ce bot, ou l'unique compte libre ;
-  //  - déjà relié (clic sur « Reconnecter ») : on cherche un AUTRE compte libre (nouveau numéro) et on bascule dessus ;
-  //    s'il n'y en a pas, on retombe sur le parcours Meta/Zernio normal.
-  const switching = account?.connectionStatus === "connected";
-  const adopted = await adoptExistingAccount(deps, botId, businessId, switching ? { switchFrom: account?.zernioAccountId ?? null, phone: opts.phone } : {});
-  if (adopted) return { authUrl: "", profileId: adopted.profileId ?? "", alreadyConnected: true, phoneNumber: adopted.phoneNumber };
+  // Numéro déjà connecté chez Zernio ? On le relie directement (sauf si l'utilisateur demande explicitement de reconnecter).
+  if (account?.connectionStatus !== "connected") {
+    const adopted = await adoptExistingAccount(deps, botId, businessId);
+    if (adopted) return { authUrl: "", profileId: adopted.profileId ?? "", alreadyConnected: true, phoneNumber: adopted.phoneNumber };
+  }
   const profileId = await ensureProfile(deps, botId, businessId, account?.zernioProfileId ?? null);
 
   const redirect = opts.redirectUrl ?? `${deps.publicDashboardUrl.replace(/\/$/, "")}/parametres?connected=1`;

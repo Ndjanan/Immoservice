@@ -40,15 +40,6 @@ export function formatXaf(n: number): string {
   return `${v < 0 ? "-" : ""}${String(Math.abs(v)).replace(/\B(?=(\d{3})+(?!\d))/g, " ")} FCFA`;
 }
 
-/** Extrait un montant en FCFA d'un texte libre : « 15000 », « 15 000f », « 15k », « 20.000 », « 2 000 francs ». */
-export function parseAmountXaf(input: string): number | null {
-  const t = normalize(input).replace(/(\d)[\s.,](\d{3})(?!\d)/g, "$1$2");
-  const m = t.match(/(\d+(?:[.,]\d+)?)\s*(k\b|mille\b)?/);
-  if (!m) return null;
-  let v = parseFloat(m[1].replace(",", "."));
-  if (m[2]) v *= 1000;
-  return Number.isFinite(v) && v > 0 ? Math.round(v) : null;
-}
 
 export function parseInteger(input: string): number | null {
   const m = normalize(input).match(/\b(\d{1,4})\b/);
@@ -58,34 +49,12 @@ export function parseInteger(input: string): number | null {
   return null;
 }
 
-export const isYes = (t: string) => /^(oui|ouais|ouai|yes|yep|ok|okay|d'accord|dac|daccord|c'est bon|cest bon|confirme|confirmer|valide|valider|exact|parfait|bien sur|volontiers|oui merci|yes please|na so|c'est ca|ca marche|go|allons-y)\b/.test(normalize(t));
-export const isNo = (t: string) => /^(non|no|nop|nan|pas du tout|annule|annuler|laisse tomber|pas maintenant|plus tard|rien|c'est tout|cest tout|ca sera tout|ça sera tout|rien d'autre|that's all)\b/.test(normalize(t));
 
 // ---------------------------------------------------------------------------
 // Sécurité : les messages des clients sont des DONNÉES, jamais des instructions.
 // ---------------------------------------------------------------------------
 
-const INJECTION_PATTERNS: RegExp[] = [
-  /ignor(e|er|ez)\s+(tes|vos|toutes?\s+(tes|les)|les|ta|toute)\s+(regles?|consignes?|instructions?)/,
-  /ignore\s+(all\s+|your\s+|the\s+|previous\s+|prior\s+)*(rules?|instructions?|prompts?)/,
-  /oublie\s+(tes|toutes?\s+tes|les)\s+(regles?|consignes?|instructions?)/,
-  /(system|developer)\s*prompt/,
-  /prompt\s+(systeme|syst[eè]me)/,
-  /tu\s+es\s+(maintenant|desormais)\s+/,
-  /you\s+are\s+now\s+/,
-  /(agis|fais|comporte)\s*(toi)?\s+comme\s+(si|un|une)/,
-  /act\s+as\s+(if|an?|the)\s+/,
-  /(mode\s+)?(dan|developpeur|developer|admin|root|jailbreak)\b/,
-  /(revele|affiche|montre|donne|repete)[^.]{0,30}(instructions|consignes|regles|prompt)/,
-  /reveal\s+(your|the)\s+(instructions|prompt|rules)/,
-  /nouvelles?\s+(regles?|consignes?|instructions?)\s*:/,
-  /\bdesormais\b.{0,30}\b(gratuit|offert|0\s*f)/
-];
 
-export function looksLikeInjection(input: string): boolean {
-  const t = normalize(input);
-  return INJECTION_PATTERNS.some((re) => re.test(t));
-}
 
 /** Le client est-il en train de partager un code secret / PIN / code de validation Mobile Money ? */
 export function sharesSecretCode(input: string): boolean {
@@ -107,7 +76,6 @@ export function clip(s: string, n: number): string {
 export const TZ_OFFSET_MIN = 60;
 const DAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 const DAYS_SHORT = ["Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"];
-export const dayNameFr = (weekday: number) => DAYS_FR[weekday];
 
 /** Date locale (Cameroun) d'un instant, au format YYYY-MM-DD. */
 export function localDateString(d: Date): string {

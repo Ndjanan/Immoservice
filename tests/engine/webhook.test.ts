@@ -101,7 +101,7 @@ describe("route du webhook", () => {
     await post({ id: "evt_2", event: "message.read", message: { id: "x", platformMessageId: "wamid.OUT1", platform: "whatsapp", direction: "outgoing" }, account: { accountId: "acc1" } });
     expect(store.calls).toContain("status:wamid.OUT1:read");
   });
-  it("le commerçant répond depuis l'appli WhatsApp Business : le bot passe en pause", async () => {
+  it("l'agence répond depuis l'appli WhatsApp Business : le bot passe en pause", async () => {
     await post({ id: "evt_3", event: "message.sent", message: { id: "y", platformMessageId: "wamid.OUT2", conversationId: "conv-zid", platform: "whatsapp", direction: "outgoing", metadata: { source: "whatsapp_business_app" } }, account: { accountId: "acc1" } });
     expect(store.calls).toContain("handover:b1:conv-zid");
   });

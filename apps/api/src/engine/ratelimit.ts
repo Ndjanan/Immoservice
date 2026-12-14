@@ -1,9 +1,7 @@
 /**
  * Limitation de débit et détection de boucles bot-à-bot.
  *
- * NOTE : le contrat cite `rateLimit({key, limit, windowSec})` d'IA-1, dont la forme exacte (middleware Hono ou fonction)
- * n'est pas précisée. Pour ne pas deviner, le moteur dépend d'un port `RateLimiter` ; l'implémentation ci-dessous
- * utilise le KV `CACHE` (non atomique, suffisant contre l'inondation). Voir QUESTIONS_OUVERTES.md pour la brancher sur IA-1.
+ * Stockée dans le KV `CACHE` (non atomique, suffisant contre l'inondation).
  */
 import type { RateLimiter } from "./deps";
 import type { StoredMessage } from "./types";

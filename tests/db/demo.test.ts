@@ -19,9 +19,9 @@ describe.skipIf(!URL_)('Démo Immoservice', () => {
     db = new pg.Client({ connectionString: u.toString() }); await db.connect();
     await db.query(read('tests/db/supabase_stub.sql'));
     for (const f of readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql')).sort()) await db.query(read(`supabase/migrations/${f}`));
-    await db.query(`insert into public.businesses (business_name, slug) values ('Immoservice', 'immoservice')`);
-    await db.query(read('clients/immoservice/demo.sql'));
-    await db.query(read('clients/immoservice/demo.sql')); // rejouable
+    await db.query(`insert into public.businesses (business_name) values ('Immoservice')`);
+    await db.query(read('supabase/demo.sql'));
+    await db.query(read('supabase/demo.sql')); // rejouable
   });
   afterAll(async () => { await db?.end(); await admin?.query(`drop database if exists ${name} with (force)`); await admin?.end(); });
 

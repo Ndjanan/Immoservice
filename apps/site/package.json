@@ -1,1 +1,1 @@
-{"name":"@template/site","type":"module","version":"1.0.0","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview"},"dependencies":{"@astrojs/cloudflare":"^12.6.12","@fontsource-variable/plus-jakarta-sans":"^5.1.0","astro":"^5.1.0"}}
+{"name":"@immoservice/site","type":"module","version":"1.0.0","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview"},"dependencies":{"@astrojs/cloudflare":"^12.6.12","@fontsource-variable/plus-jakarta-sans":"^5.1.0","astro":"^5.1.0"}}

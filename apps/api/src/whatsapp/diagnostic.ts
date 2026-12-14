@@ -35,8 +35,8 @@ export async function whatsappDiagnostic(businessId: string, d: DiagDeps): Promi
   const { data: wa } = await d.db.from("whatsapp_accounts").select("zernio_account_id,phone_number,connection_status").eq("business_id", businessId).maybeSingle();
   const linked = !!wa?.zernio_account_id && ["connected", "active", "open"].includes(String(wa.connection_status));
   steps.push(linked
-    ? { id: "link", label: "Numéro relié au commerce", ok: true, detail: `${wa!.phone_number ?? "Numéro"} relié.` }
-    : { id: "link", label: "Numéro relié au commerce", ok: false, detail: "Aucun numéro WhatsApp relié à ce commerce.", fix: "Paramètres → « Connecter mon WhatsApp »." });
+    ? { id: "link", label: "Numéro relié à l'agence", ok: true, detail: `${wa!.phone_number ?? "Numéro"} relié.` }
+    : { id: "link", label: "Numéro relié à l'agence", ok: false, detail: "Aucun numéro WhatsApp relié à cette agence.", fix: "Paramètres → « Connecter mon WhatsApp »." });
 
   // 3. Compte WhatsApp actif chez Zernio
   try {
@@ -81,7 +81,7 @@ export async function whatsappDiagnostic(businessId: string, d: DiagDeps): Promi
     steps.push({ id: "engine", label: "Traitement du dernier message", ok: false, detail: `Le traitement a ÉCHOUÉ${proc.attempt ? ` (tentative ${proc.attempt})` : ""} : ${proc.detail ?? "erreur inconnue"}`, fix: "Copiez cette erreur et envoyez-la-moi : c'est la cause exacte du silence de l'assistant." });
   } else if (proc?.status === "ignored") {
     const why: Record<string, string> = {
-      unknown_bot: "l'assistant ou le commerce du message est introuvable (numéro relié au mauvais commerce).",
+      unknown_bot: "l'assistant ou l'agence du message est introuvable (numéro relié au mauvais compte).",
       self_message: "le message vient du numéro de l'assistant lui-même.",
       rate_limited: "trop de messages de ce client en peu de temps."
     };
@@ -111,7 +111,7 @@ export async function whatsappDiagnostic(businessId: string, d: DiagDeps): Promi
     } else if (ev.kind === "incoming") {
       const same = (a?: string | null, b?: string | null) => !!a && !!b && norm(a) === norm(b);
       if (wa?.zernio_account_id && ev.accountId !== String(wa.zernio_account_id)) {
-        steps.push({ id: "read", label: L, ok: false, detail: `Le message vient du compte Zernio ${ev.accountId}, mais votre commerce est relié au compte ${wa.zernio_account_id} : l'assistant ne le reconnaît pas.`, fix: "Paramètres → « Reconnecter mon numéro » : si le nouveau numéro est déjà connecté chez Zernio, l'assistant bascule dessus tout seul." });
+        steps.push({ id: "read", label: L, ok: false, detail: `Le message vient du compte Zernio ${ev.accountId}, mais votre agence est relié au compte ${wa.zernio_account_id} : l'assistant ne le reconnaît pas.`, fix: "Paramètres → « Reconnecter mon numéro », ou reliez le bon compte." });
       } else if (same(ev.job.from, wa?.phone_number)) {
         steps.push({ id: "read", label: L, ok: false, detail: "Le message vient du numéro de l'assistant lui-même : il ne se répond pas à lui-même.", fix: "Écrivez depuis un AUTRE téléphone." });
       } else {

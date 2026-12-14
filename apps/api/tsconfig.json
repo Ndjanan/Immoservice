@@ -15,7 +15,7 @@
     "noEmit": true,
     "baseUrl": ".",
     "paths": {
-      "@template/shared": [
+      "@immoservice/shared": [
         "../../packages/shared/src/index.ts"
       ]
     }

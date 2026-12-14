@@ -20,7 +20,7 @@ describe("consommateur de la Queue", () => {
   it("les messages d'un même client sont traités dans l'ordre d'arrivée", async () => {
     const first = w.job("Bonjour", { receivedAt: "2026-11-23T08:00:00Z" }), second = w.job("horaires ?", { receivedAt: "2026-11-23T08:00:05Z" });
     await handleQueueBatchWith({ messages: [msg("2", second), msg("1", first)] } as any, w.deps);
-    expect(w.messenger.sent[0].text).toContain("Chez Mado");
+    expect(w.messenger.sent[0].text).toContain("Immoservice");
     expect(w.messenger.sent[w.messenger.sent.length - 1].text).toContain("Lun–Ven");
   });
   it("erreur temporaire : nouvelle tentative avec délai croissant, sans accuser", async () => {

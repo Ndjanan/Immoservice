@@ -22,10 +22,6 @@ export const phoneSchema = z.string().trim().transform((v, ctx) => {
 const emptyToNull = (v: unknown) => (typeof v === 'string' && v.trim() === '' ? null : v);
 export const optionalText = (max: number) => z.preprocess(emptyToNull, z.string().trim().max(max).nullable());
 export const optionalPhone = z.preprocess(emptyToNull, phoneSchema.nullable());
-export const optionalHttpsUrl = z.preprocess(
-  emptyToNull,
-  z.string().trim().max(500).url().refine((u) => u.startsWith('https://'), 'Le lien doit commencer par https://').nullable()
-);
 
 /** Heure « HH:MM » (les colonnes time de Postgres renvoient « HH:MM:SS », on tronque en sortie). */
 export const timeSchema = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, 'Heure invalide').transform((v) => v.slice(0, 5));

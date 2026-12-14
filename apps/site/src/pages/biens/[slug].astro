@@ -1,5 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
 import { client } from '../../config/client';
 import { itemBySlug } from '../../lib/api';
 import { price, availability, OPTION_LABEL, TYPE_LABEL, imgAttrs } from '../../lib/format';
@@ -15,22 +16,32 @@ const jsonLd = item && {
   url: abs(`/biens/${item.slug}`), image: item.images.map((i) => abs(i)),
   offers: { '@type': 'Offer', price: item.price_xaf, priceCurrency: 'XAF' }
 };
+const shown = item ? item.images.slice(0, 3) : [];
+const galCls = shown.length === 1 ? 'gal one' : shown.length === 2 ? 'gal two' : 'gal';
+const ok = item ? availability(item) !== 'Indisponible' : false;
 ---
 <Base title={item?.name ?? 'Bien introuvable'} description={item?.description ?? undefined} image={item?.images[0]} jsonLd={jsonLd} fabMessage={msg}>
-<div class="sec">
-{!item ? <><h1>{res.status >= 500 ? 'Momentanément indisponible' : 'Ce bien n’est plus en ligne'}</h1><p><a href="/biens">Voir les biens disponibles</a></p></> : <>
-  <p><a href="/biens">← Tous les biens</a></p>
-  <h1>{item.name}</h1><p><strong>{price(item)}</strong> · {availability(item)}</p>
-  {item.images.length > 0 && <div class="gallery">{item.images.map((src, n) => <img {...imgAttrs(src)} alt={`${item.name}, photo ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" width="640" height="480" />)}</div>}
-  <dl class="contact">
-    {a.type && <div><dt>Type</dt><dd>{TYPE_LABEL[a.type]}</dd></div>}
-    {a.quartier && <div><dt>Quartier</dt><dd>{a.quartier}, {client.city}</dd></div>}
-    {a.surface_m2 && <div><dt>Surface</dt><dd>{a.surface_m2} m²</dd></div>}
-    {a.pieces && <div><dt>Pièces</dt><dd>{a.pieces}</dd></div>}
-    {a.options?.length ? <div><dt>Options</dt><dd>{a.options.map((o) => OPTION_LABEL[o]).join(', ')}</dd></div> : null}
-    <div><dt>Référence</dt><dd>{item.reference}</dd></div>
-  </dl>
-  {item.description && <p>{item.description}</p>}
-  {msg && <p><a class="btn wa" href={waLink(msg)} target="_blank" rel="noopener">Demander une visite</a></p>}
+<div class="w">
+{!item ? <div class="ph1"><h1>{res.status >= 500 ? 'Momentanément indisponible' : 'Ce bien n’est plus en ligne'}</h1><p style="margin-top:20px"><a class="btn" href="/biens">Voir les biens disponibles</a></p></div> : <>
+  <div class="ph1"><a class="crumb" href="/biens"><Icon name="left" size={16} />Tous les biens</a><h1>{item.name}</h1>{a.quartier && <p><Icon name="pin" size={16} class="" /> {a.quartier}, {client.city}</p>}</div>
+  {shown.length > 0 ? <div class={galCls} style="margin-top:22px">{shown.map((src, n) => <img {...imgAttrs(src)} alt={`${item.name}, photo ${n + 1}`} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" width="640" height="480" />)}</div> : <div class="gal ph" style="margin-top:22px">Photo à venir</div>}
+  <div class="dt">
+    <div>
+      <dl class="specs">
+        {a.type && <div><Icon name="home" size={22} /><dt>Type</dt><dd>{TYPE_LABEL[a.type]}</dd></div>}
+        {a.surface_m2 && <div><Icon name="ruler" size={22} /><dt>Surface</dt><dd>{a.surface_m2} m²</dd></div>}
+        {a.pieces && <div><Icon name="door" size={22} /><dt>Pièces</dt><dd>{a.pieces}</dd></div>}
+        <div><Icon name="tag" size={22} /><dt>Référence</dt><dd>{item.reference}</dd></div>
+      </dl>
+      {a.options?.length ? <div class="opts" style="margin-bottom:24px">{a.options.map((o) => <span><Icon name="check" size={16} />{OPTION_LABEL[o]}</span>)}</div> : null}
+      {item.description && <p class="desc">{item.description}</p>}
+    </div>
+    <aside class="side">
+      <div><div class="pr">{price(item)}</div></div>
+      <span class={`av${ok ? '' : ' off'}`}>{availability(item)}</span>
+      {msg && <a class="btn wa" href={waLink(msg)} target="_blank" rel="noopener"><Icon name="whatsapp" size={20} />Demander une visite</a>}
+      <small>Un agent vous répond sur WhatsApp et confirme un créneau.</small>
+    </aside>
+  </div>
 </>}
 </div></Base>

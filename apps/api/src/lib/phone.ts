@@ -1,7 +1,7 @@
 /**
  * Normalisation des numéros de téléphone au format E.164 (`+237670000011`).
  *
- * Pourquoi : WhatsApp, Mobile Money et le formulaire du commerçant écrivent un même
+ * Pourquoi : WhatsApp, Mobile Money et le formulaire de l'agence écrivent un même
  * numéro de 10 façons. La clé `contacts(business_id, whatsapp_id)` exige UN seul format.
  *
  * Règles (pays par défaut : Cameroun, +237) :

@@ -1,5 +1,5 @@
 /**
- * Clients Supabase (IA-1).
+ * Clients Supabase.
  *
  *  - getSupabaseAdmin(env)        : clé service_role. Contourne la RLS. SERVEUR UNIQUEMENT.
  *                                   Toute requête doit filtrer par le business_id du JWT.

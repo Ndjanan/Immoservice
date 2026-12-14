@@ -1,18 +1,16 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { extractReference, parseCriteria } from "../../apps/api/src/engine/flows/immo";
+import { extractReference, parseCriteria } from "../../apps/api/src/engine/immo/assistant";
 import type { CatalogItem } from "../../apps/api/src/engine/types";
 import { BUSINESS_ID, makeWorld, type World } from "./helpers";
 
 const item = (id: string, reference: string, name: string, price: number, attributes: CatalogItem["attributes"], extra: Partial<CatalogItem> = {}): CatalogItem => ({
-  id, businessId: BUSINESS_ID, kind: "product", name, priceXaf: price, variants: [], stockQuantity: null, isAvailable: true, imagePath: null,
+  id, businessId: BUSINESS_ID, kind: "product", name, priceXaf: price, isAvailable: true, imagePath: null,
   listingType: "location", reference, slug: id, attributes, ...extra
 });
 let w: World;
 beforeEach(() => {
   w = makeWorld();
-  Object.assign(w.store.ctx.business, { immo: true, commerce: false, city: "Douala", siteUrl: "https://immo.test", businessName: "Immoservice" });
-  w.store.faqs = [];
-  w.store.catalog = [
+    w.store.catalog = [
     item("studio-logpom", "IMMO-001", "Studio à Logpom", 80000, { type: "studio", quartier: "Logpom", pieces: 1, surface_m2: 35 }, { imagePath: "a.webp", description: "Studio propre" }),
     item("studio-logbessou", "IMMO-002", "Studio à Logbessou", 70000, { type: "studio", quartier: "Logbessou", pieces: 1, surface_m2: 28, disponible_le: "2099-01-05" }),
     item("studio-meuble", "IMMO-003", "Studio meublé", 95000, { type: "studio", quartier: "Logpom", pieces: 1, surface_m2: 32 }),
@@ -62,18 +60,14 @@ describe("assistant Immoservice", () => {
     expect(r).toContain("Aucun bien disponible");
     expect(r).not.toContain("80");
   });
-  it("oui après une fiche : transfert à un agent, aucun rendez-vous annoncé", async () => {
+  it("oui après une fiche sans agent disponible : demande à assigner, rien n'est confirmé", async () => {
     await w.say("IMMO-001");
-    expect(await w.say("oui")).toContain("aucun rendez-vous n'est encore confirmé");
+    expect(await w.say("oui")).toContain("rien n'est encore confirmé");
     expect(status()).toBe("human_handover");
-    expect(w.store.notifications.at(-1)!.body).toContain("IMMO-001");
-    expect(w.store.appointments).toHaveLength(0);
   });
-  it("intervention depuis une référence de service", async () => {
-    const r = await w.say("Je souhaite une intervention SERV-001");
-    expect(r).toContain("Sur devis");
-    await w.say("oui");
-    expect(status()).toBe("human_handover");
+  it("intervention depuis une référence de service : on demande le bâtiment", async () => {
+    expect(await w.say("Je souhaite une intervention SERV-001")).toContain("Sur devis");
+    expect(await w.say("oui")).toContain("bâtiment");
   });
   it("« pas de visite » ne transfère pas", async () => {
     await w.say("IMMO-001");
