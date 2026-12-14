@@ -1,13 +1,13 @@
 # Immoservice : UN SEUL Worker (site, /admin, API, webhook, cron, file d'attente).
 # Secrets (jamais ici) : wrangler secret put SUPABASE_SERVICE_ROLE_KEY | ZERNIO_API_KEY | ZERNIO_WEBHOOK_SECRET | VAPID_PRIVATE_KEY
 name = "immoservice"
-main = "../../apps/api/src/worker.ts"
+main = "apps/api/src/worker.ts"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Fichiers statiques construits par `npm run build:all` (site à la racine, tableau de bord sous /admin/).
+# Fichiers statiques construits par `npm run build` (site à la racine, tableau de bord sous /admin/).
 [assets]
-directory = "../../.build/public"
+directory = ".build/public"
 binding = "ASSETS"
 
 [observability]
@@ -15,25 +15,19 @@ enabled = true
 
 [vars]
 APP_ENV = "prod"
-COMMERCE_ENABLED = "false"
-CATALOG_MODE = "immobilier"
-# Un seul domaine : les trois URL sont identiques.
-SITE_URL = "https://immoservice.viro9543.workers.dev/"
-PUBLIC_SITE_URL = "https://immoservice.viro9543.workers.dev/"
-PUBLIC_API_URL = "https://immoservice.viro9543.workers.dev/"
+# Un seul domaine pour le site, /admin et l'API.
+PUBLIC_SITE_URL = "https://REPLACE_DOMAIN"
 CACHE_VERSION = "1"
-VAPID_PUBLIC_KEY = "BE4fIAyDPWr38i6QAz_osGW2IFGdNRYj-DgZrHN2cLslWNs4NUFzSm2yn_zHr3q4DMBE-G8HGF2Yri1J0SaV7mU"   # npm run vapid
-VAPID_SUBJECT = "mailto:viro9543@gmail.com"
-# Nom affiché dans le tableau de bord /admin (même nom que le site).
-BRAND_NAME = "Immoservice"
-# Entreprise servie par CE déploiement. Toute requête est confinée à cet identifiant.
-BUSINESS_ID = "8fc5a857-1703-4a5e-82ae-a1d10d530a61"
-SUPABASE_URL = "https://etzipgnjxvmagccyqdlq.supabase.co"
+VAPID_PUBLIC_KEY = "REPLACE_VAPID_PUBLIC_KEY"   # npm run vapid
+VAPID_SUBJECT = "mailto:REPLACE_EMAIL"
+# Identifiant de l'agence (affiché par supabase/setup.sql).
+BUSINESS_ID = "REPLACE_BUSINESS_ID"
+SUPABASE_URL = "REPLACE_SUPABASE_URL"
 # Clé « anon / publishable » de Supabase : PUBLIQUE par conception (jamais la clé service_role).
-SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0emlwZ25qeHZtYWdjY3lxZGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTk1OTEsImV4cCI6MjExMTczNTU5MX0.ef1R8hKktxZrCDTekJfER2FwiATEfJ_SMSeyADlVba4"
-# Origines autorisées, séparées par des virgules : la 1re est l'adresse du site (le tableau de bord est sur la même adresse, sous /admin/).
-CORS_ORIGIN = "https://immoservice.viro9543.workers.dev/"
-PUBLIC_DASHBOARD_URL = "https://immoservice.viro9543.workers.dev/admin"
+SUPABASE_ANON_KEY = "REPLACE_SUPABASE_ANON_KEY"
+# Adresse publique (la 1re origine autorisée).
+CORS_ORIGIN = "https://REPLACE_DOMAIN"
+PUBLIC_DASHBOARD_URL = "https://REPLACE_DOMAIN/admin"
 
 [ai]
 binding = "AI"
@@ -43,7 +37,7 @@ binding = "IMAGE_TOOLS"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "9f65094f2cdc441eacfc92db7b1aa37f"
+id = "REPLACE_WITH_KV_ID"
 
 [[queues.producers]]
 binding = "INCOMING_MESSAGES"
