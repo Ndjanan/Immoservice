@@ -22,7 +22,7 @@ SITE_URL = "https://immoservice.viro9543.workers.dev/"
 PUBLIC_SITE_URL = "https://immoservice.viro9543.workers.dev/"
 PUBLIC_API_URL = "https://immoservice.viro9543.workers.dev/"
 CACHE_VERSION = "1"
-VAPID_PUBLIC_KEY = "REPLACE_VAPID_PUBLIC_KEY"   # npm run vapid
+VAPID_PUBLIC_KEY = "BE4fIAyDPWr38i6QAz_osGW2IFGdNRYj-DgZrHN2cLslWNs4NUFzSm2yn_zHr3q4DMBE-G8HGF2Yri1J0SaV7mU"   # npm run vapid
 VAPID_SUBJECT = "mailto:viro9543@gmail.com"
 # Nom affiché dans le tableau de bord /admin (même nom que le site).
 BRAND_NAME = "Immoservice"
