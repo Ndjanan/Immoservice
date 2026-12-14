@@ -5,5 +5,26 @@
     "resolveJsonModule": true, "isolatedModules": true, "noEmit": true, "jsx": "react-jsx", "strict": true,
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": [
+    // Restes de l'ancien modèle boutique (inutilisés) : ignorés par le build. Supprimez-les avec `node scripts/clean-legacy.mjs`.
+    "src/__tests__/catalog-form.test.tsx",
+    "src/__tests__/onboarding.test.tsx",
+    "src/__tests__/payment.test.tsx",
+    "src/components/PaymentReceivedButton.tsx",
+    "src/lib/features.ts",
+    "src/lib/shared.ts",
+    "src/pages/AppointmentsPage.tsx",
+    "src/pages/ImmoCatalogPage.tsx",
+    "src/pages/ImmoFormPage.tsx",
+    "src/pages/OnboardingPage.tsx",
+    "src/pages/OrderDetailPage.tsx",
+    "src/pages/OrdersPage.tsx",
+    "src/pages/immo/AgendaPage.tsx",
+    "src/pages/immo/ImmoHomePage.tsx",
+    "src/pages/immo/LeadsPage.tsx",
+    "src/pages/immo/NotificationsPage.tsx",
+    "src/pages/immo/ResourcesPage.tsx",
+    "src/pages/immo/StatsPage.tsx"
+  ]
 }
