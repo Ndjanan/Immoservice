@@ -16,18 +16,23 @@ enabled = true
 [vars]
 APP_ENV = "prod"
 # Un seul domaine pour le site, /admin et l'API.
-PUBLIC_SITE_URL = "https://REPLACE_DOMAIN"
+PUBLIC_SITE_URL = "https://immoservice.viro9543.workers.dev"
+SITE_URL = "https://immoservice.viro9543.workers.dev"
+PUBLIC_API_URL = "https://immoservice.viro9543.workers.dev"
+BRAND_NAME = "Immoservice"
+CATALOG_MODE = "immobilier"
+COMMERCE_ENABLED = "false"
 CACHE_VERSION = "1"
-VAPID_PUBLIC_KEY = "REPLACE_VAPID_PUBLIC_KEY"   # npm run vapid
-VAPID_SUBJECT = "mailto:REPLACE_EMAIL"
+VAPID_PUBLIC_KEY = "BE4fIAyDPWr38i6QAz_osGW2IFGdNRYj-DgZrHN2cLslWNs4NUFzSm2yn_zHr3q4DMBE-G8HGF2Yri1J0SaV7mU"   # npm run vapid
+VAPID_SUBJECT = "mailto:viro9543@gmail.com"
 # Identifiant de l'agence (affiché par supabase/setup.sql).
-BUSINESS_ID = "REPLACE_BUSINESS_ID"
-SUPABASE_URL = "REPLACE_SUPABASE_URL"
+BUSINESS_ID = "8fc5a857-1703-4a5e-82ae-a1d10d530a61"
+SUPABASE_URL = "https://etzipgnjxvmagccyqdlq.supabase.co"
 # Clé « anon / publishable » de Supabase : PUBLIQUE par conception (jamais la clé service_role).
-SUPABASE_ANON_KEY = "REPLACE_SUPABASE_ANON_KEY"
+SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV0emlwZ25qeHZtYWdjY3lxZGxxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTk1OTEsImV4cCI6MjExMTczNTU5MX0.ef1R8hKktxZrCDTekJfER2FwiATEfJ_SMSeyADlVba4"
 # Adresse publique (la 1re origine autorisée).
-CORS_ORIGIN = "https://REPLACE_DOMAIN"
-PUBLIC_DASHBOARD_URL = "https://REPLACE_DOMAIN/admin"
+CORS_ORIGIN = "https://immoservice.viro9543.workers.dev"
+PUBLIC_DASHBOARD_URL = "https://immoservice.viro9543.workers.dev/admin"
 
 [ai]
 binding = "AI"
@@ -37,7 +42,7 @@ binding = "IMAGE_TOOLS"
 
 [[kv_namespaces]]
 binding = "CACHE"
-id = "REPLACE_WITH_KV_ID"
+# Pas d'id : wrangler crée le KV tout seul au premier déploiement (ou collez ici l'id d'un KV existant).
 
 [[queues.producers]]
 binding = "INCOMING_MESSAGES"
